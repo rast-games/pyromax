@@ -1,9 +1,9 @@
 from typing import Literal
 
+from ......models import DeviceType, DeviceTypeLike
+from .base import BaseBuildInMappingMethod
 from .socket_methods import SocketLoginBuildInMappingMethod
 from .websocket_methods import WebSocketLoginBuildInMappingMethod
-from .base import BaseBuildInMappingMethod
-from ......models import DeviceType, DeviceTypeLike
 
 LOGIN: dict[DeviceTypeLike, type[BaseBuildInMappingMethod]] = {
     DeviceType.Web: WebSocketLoginBuildInMappingMethod,

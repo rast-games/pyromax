@@ -1,7 +1,5 @@
-from typing import cast
-
-from .Base import BaseMaxApiMethod
 from ..models import TwoFactorAction
+from .Base import BaseMaxApiMethod
 
 NoneType = type(None)
 
@@ -28,13 +26,11 @@ class ChangePasswordMethod(BaseMaxApiMethod[NoneType]):
         """
         if not self._max_api:
             raise RuntimeError("ChangePassword method not bound to MaxApi instance")
-        return cast(
-            None,
-            await self._max_api.mapper.call_method(
-                type(self),
-                password_old=password_old,
-                password_new=password_new,
-                hint=hint,
-                expected_capabilities=two_factor_actions,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            password_old=password_old,
+            password_new=password_new,
+            hint=hint,
+            expected_capabilities=two_factor_actions,
         )
+# ruff: noqa: N999

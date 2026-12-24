@@ -1,7 +1,5 @@
-from typing import cast
-
-from .Base import BaseMaxApiMethod
 from ..models.Folder import FolderUpdate
+from .Base import BaseMaxApiMethod
 
 
 class DeleteFoldersMethod(BaseMaxApiMethod[FolderUpdate]):
@@ -20,10 +18,8 @@ class DeleteFoldersMethod(BaseMaxApiMethod[FolderUpdate]):
         if not self._max_api:
             raise RuntimeError("DeleteFolders method not bound to MaxApi instance")
 
-        return cast(
-            FolderUpdate,
-            await self._max_api.mapper.call_method(
-                type(self),
-                folder_ids=folder_ids,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            folder_ids=folder_ids,
         )
+# ruff: noqa: N999

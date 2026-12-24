@@ -1,17 +1,13 @@
-from typing import Union, overload, cast, Literal
+from typing import Literal, overload
 
-from .Base import BaseMaxApiMethod
 from ..models.Chat import Chat
 from ..models.Message import Message
+from .Base import BaseMaxApiMethod
 
 
 class GetChatHistoryMethod(
     BaseMaxApiMethod[
-        Union[
-            list[Message],
-            list[str | int],
-            tuple[Union[list[Message], list[str | int]], Union[Chat, None]],
-        ]
+        list[Message] | list[str | int] | tuple[list[Message] | list[str | int], Chat | None]
     ]
 ):
     @overload
@@ -53,7 +49,6 @@ class GetChatHistoryMethod(
         :returns: The resulting collection.
         :rtype: list[Message]
         """
-        pass
 
     @overload
     async def __call__(
@@ -109,7 +104,6 @@ class GetChatHistoryMethod(
         :returns: The resulting collection.
         :rtype: list[str | int]
         """
-        pass
 
     @overload
     async def __call__(
@@ -191,21 +185,17 @@ class GetChatHistoryMethod(
         if not self._max_api:
             raise RuntimeError("GetChatHistory method not bound to MaxApi instance")
 
-        return cast(
-            list[Message]
-            | list[str | int]
-            | tuple[list[Message] | list[str | int], Chat | None],
-            await self._max_api.mapper.call_method(
-                type(self),
-                chat_id=chat_id,
-                forward=forward,
-                backward=backward,
-                backward_time=backward_time,
-                forward_time=forward_time,
-                from_time=from_time,
-                item_type=item_type,
-                get_chat=get_chat,
-                get_messages=get_messages,
-                interactive=interactive,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            chat_id=chat_id,
+            forward=forward,
+            backward=backward,
+            backward_time=backward_time,
+            forward_time=forward_time,
+            from_time=from_time,
+            item_type=item_type,
+            get_chat=get_chat,
+            get_messages=get_messages,
+            interactive=interactive,
         )
+# ruff: noqa: N999

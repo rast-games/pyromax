@@ -1,12 +1,12 @@
 from .bases import BaseTransport, StreamTransport
-from .websocket import WebSocketTransport
-from .socket import SocketTransport
 from .registry import TRANSPORTS
+from .socket import SocketTransport
+from .websocket import WebSocketTransport
 
 __all__ = [
+    "TRANSPORTS",
     "BaseTransport",
     "SocketTransport",
-    "WebSocketTransport",
     "StreamTransport",
-    "TRANSPORTS",
+    "WebSocketTransport",
 ]

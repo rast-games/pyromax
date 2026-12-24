@@ -1,25 +1,25 @@
-from .base import BaseMethod, Envelope, Opcode, Cmd
 from ...payloads.models import (
-    TrackLoginMappingModel,
     AuthMappingModel,
     BaseUserAgentMappingModel,
+    TrackLoginMappingModel,
 )
 from ...payloads.requests import (
-    KeepAliveRequest,
-    Resolve2FARequest,
-    StartPhoneAuthRequest,
-    VerifySMSCodeRequest,
+    ApproveQrLoginRequest,
     ConfirmRegistrationRequest,
     GetEmailCodeRequest,
+    GetTrackIdFor2FARequest,
+    KeepAliveRequest,
+    RemoveTwoFactorRequest,
+    Resolve2FARequest,
     SetHintRequest,
     SetPasswordRequest,
-    VerifyEmailRequest,
-    GetTrackIdFor2FARequest,
     SetTwoFactorRequest,
-    ApproveQrLoginRequest,
-    RemoveTwoFactorRequest,
+    StartPhoneAuthRequest,
     TelemetryRequest,
+    VerifyEmailRequest,
+    VerifySMSCodeRequest,
 )
+from .base import BaseMethod, Cmd, Envelope, Opcode
 
 # from .base import VERSION
 
@@ -393,24 +393,24 @@ class SendTelemetryMethod(BaseMethod):
 
 
 __all__ = [
-    "TrackLoginMethod",
-    "GetUserDataMethod",
-    "Resolve2FAMethod",
-    "StartSMSAuthMethod",
-    "VerifySMSCodeMethod",
-    "GetMetadataForLoginMethod",
-    "SendUserAgentMethod",
-    "SendAuthTokenMethod",
-    "SendKeepAlivePingMethod",
+    "ApproveQrLoginMethod",
+    "CheckPasswordMethod",
     "ConfirmRegistrationMethod",
     "GetEmailCodeMethod",
+    "GetMetadataForLoginMethod",
+    "GetTrackIdFor2FAMethod",
+    "GetUserDataMethod",
+    "RemoveTwoFactorMethod",
+    "Resolve2FAMethod",
+    "SendAuthTokenMethod",
+    "SendKeepAlivePingMethod",
+    "SendTelemetryMethod",
+    "SendUserAgentMethod",
     "SetHintMethod",
     "SetPasswordMethod",
-    "VerifyEmailMethod",
-    "GetTrackIdFor2FAMethod",
     "SetTwoFactorMethod",
-    "CheckPasswordMethod",
-    "RemoveTwoFactorMethod",
-    "ApproveQrLoginMethod",
-    "SendTelemetryMethod",
+    "StartSMSAuthMethod",
+    "TrackLoginMethod",
+    "VerifyEmailMethod",
+    "VerifySMSCodeMethod",
 ]

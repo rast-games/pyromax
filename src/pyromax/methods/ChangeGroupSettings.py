@@ -1,11 +1,9 @@
-from typing import Union, cast
 
-from .Base import BaseMaxApiMethod
 from ..models.Chat import Chat
+from .Base import BaseMaxApiMethod
 
 
-class ChangeGroupSettingsMethod(BaseMaxApiMethod[Union[Chat, None]]):
-
+class ChangeGroupSettingsMethod(BaseMaxApiMethod[Chat | None]):
     async def __call__(
         self,
         chat_id: int,
@@ -38,15 +36,13 @@ class ChangeGroupSettingsMethod(BaseMaxApiMethod[Union[Chat, None]]):
                 "ChangeGroupSettings method not bound to MaxApi instance"
             )
 
-        return cast(
-            Chat | None,
-            await self._max_api.mapper.call_method(
-                type(self),
-                chat_id=chat_id,
-                all_can_pin_message=all_can_pin_message,
-                only_owner_can_change_icon_title=only_owner_can_change_icon_title,
-                only_admin_can_add_member=only_admin_can_add_member,
-                only_admin_can_call=only_admin_can_call,
-                members_can_see_private_link=members_can_see_private_link,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            chat_id=chat_id,
+            all_can_pin_message=all_can_pin_message,
+            only_owner_can_change_icon_title=only_owner_can_change_icon_title,
+            only_admin_can_add_member=only_admin_can_add_member,
+            only_admin_can_call=only_admin_can_call,
+            members_can_see_private_link=members_can_see_private_link,
         )
+# ruff: noqa: N999

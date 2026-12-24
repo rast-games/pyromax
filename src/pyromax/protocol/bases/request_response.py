@@ -31,7 +31,6 @@ class Request(ABC, Generic[T_response]):
         :returns: True when the requested condition is satisfied; otherwise False.
         :rtype: bool
         """
-        pass
 
     @abstractmethod
     def __hash__(self) -> int:
@@ -40,4 +39,3 @@ class Request(ABC, Generic[T_response]):
         :returns: The resulting int value.
         :rtype: int
         """
-        pass

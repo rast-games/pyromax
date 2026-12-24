@@ -3,10 +3,10 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, Any
 
-from .base import BaseMiddleware
-from ..event.base import SkipHandler, CancelHandler
+from ...models.ErrorEvent import ErrorEvent
+from ..event.base import CancelHandler, SkipHandler
 from ..event.UpdateType import UNHANDLED, UNKNOWN_UPDATE, MaxObject
-from ...models import ErrorEvent
+from .base import BaseMiddleware
 
 if TYPE_CHECKING:
     from ..Router import Router

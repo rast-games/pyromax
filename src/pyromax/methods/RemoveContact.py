@@ -1,5 +1,3 @@
-from typing import cast
-
 from .Base import BaseMaxApiMethod
 
 NoneType = type(None)
@@ -15,10 +13,8 @@ class RemoveContactMethod(BaseMaxApiMethod[NoneType]):
         """
         if not self._max_api:
             raise RuntimeError("RemoveContact method not bound to MaxApi instance")
-        return cast(
-            None,
-            await self._max_api.mapper.call_method(
-                type(self),
-                contact_id=contact_id,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            contact_id=contact_id,
         )
+# ruff: noqa: N999

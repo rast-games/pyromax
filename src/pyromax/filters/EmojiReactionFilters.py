@@ -1,7 +1,7 @@
 from typing import Any
 
-from .base import Filter
 from ..models import EmojiReaction
+from .base import Filter
 
 
 class EmojiReactionAddFilter(Filter):
@@ -48,3 +48,4 @@ class EmojiReactionRemoveFilter(Filter):
         :rtype: bool | dict[str, Any]
         """
         return emoji_reaction.status == "REMOVE"
+# ruff: noqa: N999

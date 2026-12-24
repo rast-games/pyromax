@@ -1,14 +1,11 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any, TYPE_CHECKING
+from typing import Any
 
 from .bases import BaseMaxProtocol
 
-if TYPE_CHECKING:
-    pass
-
-PROTOCOLS = {}
+PROTOCOLS: dict[str, type[BaseMaxProtocol[Any, Any]]] = {}
 
 
 def register_protocol(
@@ -21,7 +18,7 @@ def register_protocol(
     :returns: The resulting Callable[[type[BaseMaxProtocol[Any, Any]]], type[BaseMaxProtocol[Any, Any]]] value.
     :rtype: Callable[[type[BaseMaxProtocol[Any, Any]]], type[BaseMaxProtocol[Any, Any]]]
     """
-    global PROTOCOLS
+
 
     def wrapper(
         cls: type[BaseMaxProtocol[Any, Any]],

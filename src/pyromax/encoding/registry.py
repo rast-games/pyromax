@@ -1,14 +1,11 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any, TYPE_CHECKING
+from typing import Any
 
 from .base import BaseEncoding
 
-if TYPE_CHECKING:
-    pass
-
-ENCODINGS = {}
+ENCODINGS: dict[str, type[BaseEncoding[Any, Any, Any, Any]]] = {}
 
 
 def register_encoding(
@@ -23,7 +20,7 @@ def register_encoding(
     :returns: The resulting Callable[[type[BaseMaxProtocol[Any, Any]]], type[BaseMaxProtocol[Any, Any]]] value.
     :rtype: Callable[[type[BaseMaxProtocol[Any, Any]]], type[BaseMaxProtocol[Any, Any]]]
     """
-    global ENCODINGS
+
 
     def wrapper(
         cls: type[BaseEncoding[Any, Any, Any, Any]],

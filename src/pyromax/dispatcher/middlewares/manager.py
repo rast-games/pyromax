@@ -1,13 +1,11 @@
 from __future__ import annotations
 
-from collections.abc import Sequence, Callable
-from typing import Any, overload
 import functools
-
-
-from .base import MiddlewareType, MiddlewareEventType, NextMiddlewareType
+from collections.abc import Callable, Sequence
+from typing import Any, overload
 
 from ..event.UpdateType import MaxObject
+from .base import MiddlewareEventType, MiddlewareType, NextMiddlewareType
 
 
 class MiddlewareManager(Sequence[MiddlewareType[MaxObject]]):
@@ -65,7 +63,6 @@ class MiddlewareManager(Sequence[MiddlewareType[MaxObject]]):
         :returns: The resulting MiddlewareType[MaxObject] value.
         :rtype: MiddlewareType[MaxObject]
         """
-        pass
 
     @overload
     def __getitem__(self, item: slice) -> Sequence[MiddlewareType[MaxObject]]:
@@ -76,7 +73,6 @@ class MiddlewareManager(Sequence[MiddlewareType[MaxObject]]):
         :returns: The resulting collection.
         :rtype: Sequence[MiddlewareType[MaxObject]]
         """
-        pass
 
     def __getitem__(
         self,

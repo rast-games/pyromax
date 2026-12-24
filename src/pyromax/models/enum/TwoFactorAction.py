@@ -8,3 +8,4 @@ class TwoFactorAction(Enum):
     HINT = "hint"
     EMAIL = "email"
     REMOVE_2FA = "remove_2fa"
+# ruff: noqa: N999

@@ -1,6 +1,4 @@
-from .base import BaseMaxObject
-from .Message import DelayedAttributes, Message, MessageLink
-from .EmojiReaction import EmojiReaction
+from .ApkBuildFingerprint import ApkBuildFingerprint
 from .Attachments import (
     BaseFileAttachment,
     ControlAttachment,
@@ -11,103 +9,195 @@ from .Attachments import (
     VideoNoteAttachment,
     VoiceAttachment,
 )
-from .Contact import Contact
-from .UserAgent import BaseUserAgent
-from .Helpers import DataDict, MapperUpdateTranslator
-from .ErrorEvent import ErrorEvent
-from .ReadState import ReadState
-from .Chat import Chat
-from .Name import Name
-from .Profile import Profile
-from .Presence import Presence
-from .PrivacySettings import PrivacySettings
-from .Member import Member
 from .AuthFlow import AuthFlow
-from .ApkBuildFingerprint import ApkBuildFingerprint
-from .RegistrationConfig import RegistrationConfig
-from .Folder import Folder, FolderUpdate, FolderList
-from .Session import Session, SessionInfo, SyncState, SyncOverrides, SessionKey
-from .ContactInfo import ContactInfo
+from .base import BaseMaxObject
+from .Call import (
+    BaseCallSignalingUpdate,
+    Call,
+    CallAcceptedParticipant,
+    CallAcceptResult,
+    CallChatLinkResult,
+    CallConnectionUpdate,
+    CallConversation,
+    CallConversationClosedUpdate,
+    CallConversationParams,
+    CallConversationState,
+    CallCustomDataResult,
+    CallDataTransmissionResult,
+    CallDisplayLayoutResult,
+    CallExternalId,
+    CallFeatureSetChangedUpdate,
+    CallFeaturesPerRoleChangedUpdate,
+    CallHungUpUpdate,
+    CallIceCandidate,
+    CallIceServer,
+    CallMarker,
+    CallMediaModifiers,
+    CallMediaSettings,
+    CallMediaSettingsChangedUpdate,
+    CallMediaSettingsChangeResult,
+    CallNetworkSettings,
+    CallNetworkThreshold,
+    CallParticipant,
+    CallPeer,
+    CallPeerRegisteredUpdate,
+    CallRoom,
+    CallRooms,
+    CallSession,
+    CallSessionDescription,
+    CallSettingsUpdate,
+    CallSignalingUpdate,
+    CallToken,
+    CallTransmittedDataUpdate,
+    CallTurnServer,
+    CallVideoSettings,
+    IncomingCallEvent,
+    IncomingCallSignalingConfig,
+    UnknownCallSignalingUpdate,
+)
+from .Chat import Chat
 from .CommentsInfo import CommentsInfo, CommentsInfoUpdate
-from .Poll import Poll, PollState, PollVote, PollAnswer, PollResult
+from .Contact import Contact
+from .ContactInfo import ContactInfo
+from .EmojiReaction import EmojiReaction
+from .enum import (
+    BaseDeviceType,
+    ChannelPermissions,
+    DeviceType,
+    DeviceTypeLike,
+    EncodingRegistry,
+    MapperRegistry,
+    PollFlags,
+    PrivacyAccess,
+    ProtocolRegistry,
+    TransportRegistry,
+    TwoFactorAction,
+)
+from .ErrorEvent import ErrorEvent
 from .Events import (
     DisconnectEvent,
-    UnsupportedClientVersionEvent,
     MessageDeleteEvent,
     MessageReadEvent,
     PresenceEvent,
     TypingEvent,
+    UnsupportedClientVersionEvent,
 )
-
-
-from .enum import ChannelPermissions
-from .enum import TwoFactorAction
-from .enum import PollFlags
-from .enum import PrivacyAccess
-from .enum import TransportRegistry, EncodingRegistry, ProtocolRegistry, MapperRegistry
-from .enum import DeviceType, BaseDeviceType, DeviceTypeLike
+from .Folder import Folder, FolderList, FolderUpdate
+from .Helpers import DataDict, MapperUpdateTranslator
+from .Member import Member
+from .Message import DelayedAttributes, Message, MessageLink
+from .Name import Name
+from .Poll import Poll, PollAnswer, PollResult, PollState, PollVote
+from .Presence import Presence
+from .PrivacySettings import PrivacySettings
+from .Profile import Profile
+from .ReadState import ReadState
+from .RegistrationConfig import RegistrationConfig
+from .Session import Session, SessionInfo, SessionKey, SyncOverrides, SyncState
+from .UserAgent import BaseUserAgent
 
 __all__ = [
-    "BaseMaxObject",
-    "Message",
-    "MessageLink",
-    "DelayedAttributes",
-    "EmojiReaction",
-    "BaseFileAttachment",
-    "PhotoAttachment",
-    "VideoAttachment",
-    "FileAttachment",
-    "VoiceAttachment",
-    "VideoNoteAttachment",
-    "ShareAttachment",
-    "ControlAttachment",
-    "Contact",
-    "BaseUserAgent",
-    "DataDict",
-    "MapperUpdateTranslator",
-    "ErrorEvent",
-    "ReadState",
-    "Chat",
-    "Name",
-    "Profile",
-    "Presence",
-    "PrivacySettings",
-    "PrivacyAccess",
-    "Member",
-    "ChannelPermissions",
-    "AuthFlow",
     "ApkBuildFingerprint",
-    "RegistrationConfig",
-    "TwoFactorAction",
-    "Folder",
-    "FolderUpdate",
-    "FolderList",
-    "Session",
-    "SessionInfo",
-    "SyncState",
-    "SyncOverrides",
-    "SessionKey",
-    "ContactInfo",
+    "AuthFlow",
+    "BaseCallSignalingUpdate",
+    "BaseDeviceType",
+    "BaseFileAttachment",
+    "BaseMaxObject",
+    "BaseUserAgent",
+    "Call",
+    "CallAcceptResult",
+    "CallAcceptedParticipant",
+    "CallChatLinkResult",
+    "CallConnectionUpdate",
+    "CallConversation",
+    "CallConversationClosedUpdate",
+    "CallConversationParams",
+    "CallConversationState",
+    "CallCustomDataResult",
+    "CallDataTransmissionResult",
+    "CallDisplayLayoutResult",
+    "CallExternalId",
+    "CallFeatureSetChangedUpdate",
+    "CallFeaturesPerRoleChangedUpdate",
+    "CallHungUpUpdate",
+    "CallIceCandidate",
+    "CallIceServer",
+    "CallMarker",
+    "CallMediaModifiers",
+    "CallMediaSettings",
+    "CallMediaSettingsChangeResult",
+    "CallMediaSettingsChangedUpdate",
+    "CallNetworkSettings",
+    "CallNetworkThreshold",
+    "CallParticipant",
+    "CallPeer",
+    "CallPeerRegisteredUpdate",
+    "CallRoom",
+    "CallRooms",
+    "CallSession",
+    "CallSessionDescription",
+    "CallSettingsUpdate",
+    "CallSignalingUpdate",
+    "CallToken",
+    "CallTransmittedDataUpdate",
+    "CallTurnServer",
+    "CallVideoSettings",
+    "ChannelPermissions",
+    "Chat",
     "CommentsInfo",
     "CommentsInfoUpdate",
-    "PhotoAttachment",
-    "Poll",
-    "PollState",
-    "PollVote",
-    "PollAnswer",
-    "PollResult",
-    "PollFlags",
-    "TransportRegistry",
-    "EncodingRegistry",
-    "ProtocolRegistry",
-    "MapperRegistry",
+    "Contact",
+    "ContactInfo",
+    "ControlAttachment",
+    "DataDict",
+    "DelayedAttributes",
     "DeviceType",
-    "BaseDeviceType",
     "DeviceTypeLike",
     "DisconnectEvent",
-    "UnsupportedClientVersionEvent",
+    "EmojiReaction",
+    "EncodingRegistry",
+    "ErrorEvent",
+    "FileAttachment",
+    "Folder",
+    "FolderList",
+    "FolderUpdate",
+    "IncomingCallEvent",
+    "IncomingCallSignalingConfig",
+    "MapperRegistry",
+    "MapperUpdateTranslator",
+    "Member",
+    "Message",
     "MessageDeleteEvent",
+    "MessageLink",
     "MessageReadEvent",
+    "Name",
+    "PhotoAttachment",
+    "Poll",
+    "PollAnswer",
+    "PollFlags",
+    "PollResult",
+    "PollState",
+    "PollVote",
+    "Presence",
     "PresenceEvent",
+    "PrivacyAccess",
+    "PrivacySettings",
+    "Profile",
+    "ProtocolRegistry",
+    "ReadState",
+    "RegistrationConfig",
+    "Session",
+    "SessionInfo",
+    "SessionKey",
+    "ShareAttachment",
+    "SyncOverrides",
+    "SyncState",
+    "TransportRegistry",
+    "TwoFactorAction",
     "TypingEvent",
+    "UnknownCallSignalingUpdate",
+    "UnsupportedClientVersionEvent",
+    "VideoAttachment",
+    "VideoNoteAttachment",
+    "VoiceAttachment",
 ]

@@ -2,11 +2,10 @@ import unittest
 
 from pyromax.config import ExtraConfig, SocketTransportConfig, WebSocketTransportConfig
 from pyromax.models import DisconnectEvent
+from pyromax.models.enum import DeviceType
 from pyromax.models.Message import Message
 from pyromax.models.Session import SessionInfo, SyncOverrides, SyncState
-from pyromax.models.enum import DeviceType
-from pyromax.protocol.envelope.envelope import Envelope
-from pyromax.protocol.envelope.envelope import EnvelopeCmd
+from pyromax.protocol.envelope.envelope import Envelope, EnvelopeCmd
 
 
 class ModelAndEnvelopeTest(unittest.IsolatedAsyncioTestCase):

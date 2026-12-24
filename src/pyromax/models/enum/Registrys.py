@@ -22,7 +22,9 @@ class EncodingRegistry(BaseRegistry):
 
 class ProtocolRegistry(BaseRegistry):
     EnvelopeProtocol = "EnvelopeProtocol"
+    CallsSignalingProtocol = "CallsSignalingProtocol"
 
 
 class MapperRegistry(BaseRegistry):
     EnvelopeV11Mapper = "EnvelopeV11"
+# ruff: noqa: N999

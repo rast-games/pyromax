@@ -3,9 +3,9 @@ from .base import BaseInteractor
 from .terminal import TerminalAuthInteractor
 
 __all__ = [
-    "BaseInteractor",
-    "AuthInteractor",
-    "TerminalAuthInteractor",
     "AuthCallbacks",
+    "AuthInteractor",
+    "BaseInteractor",
     "PasswordRequest",
+    "TerminalAuthInteractor",
 ]

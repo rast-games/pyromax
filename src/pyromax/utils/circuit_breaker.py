@@ -133,7 +133,7 @@ class CircuitBreaker:
                 continue
             try:
                 await asyncio.wait_for(state_changed.wait(), timeout=wait_timeout)
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 pass
 
     async def wait_until_available(self) -> None:
@@ -159,7 +159,7 @@ class CircuitBreaker:
                 continue
             try:
                 await asyncio.wait_for(state_changed.wait(), timeout=wait_timeout)
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 pass
 
     async def record_success(self, permit: _CircuitBreakerPermit) -> None:

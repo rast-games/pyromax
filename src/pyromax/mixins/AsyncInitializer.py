@@ -1,8 +1,8 @@
 from __future__ import annotations
-from collections.abc import Awaitable
-from abc import ABCMeta, abstractmethod, ABC
-from typing import TypeVar, Any, Protocol, cast
 
+from abc import ABC, ABCMeta, abstractmethod
+from collections.abc import Awaitable
+from typing import Any, Protocol, TypeVar, cast
 
 from ..utils import return_self_after_method
 
@@ -19,7 +19,6 @@ class AsyncConstructorABC(ABC):
         :returns: The value returned by the wrapped callable or backend.
         :rtype: Any
         """
-        pass
 
 
 T = TypeVar("T", bound=AsyncConstructorABC)
@@ -46,7 +45,7 @@ class NewMethod(Protocol[T]):
 
 class AsyncConstructorMeta(ABCMeta):
     @staticmethod
-    async def _call_wrapper(cls: type[T], *args: Any, **kwargs: Any) -> T:
+    async def _call_wrapper(target: type[T], *args: Any, **kwargs: Any) -> T:
         """Call wrapper.
 
         :param args: Positional arguments forwarded to the wrapped callable.
@@ -56,11 +55,11 @@ class AsyncConstructorMeta(ABCMeta):
         :returns: The resulting T value.
         :rtype: T
         """
-        if cls.__new__ == object.__new__:
-            __instance = cls.__new__(cls)
+        if target.__new__ == object.__new__:
+            __instance = target.__new__(target)
         else:
-            __instance = cast(NewMethod[T], cls.__new__)(cls, *args, **kwargs)
-        __init = return_self_after_method(cls._async_init)
+            __instance = cast(NewMethod[T], target.__new__)(target, *args, **kwargs)
+        __init = return_self_after_method(target._async_init)
         return await __init(__instance, *args, **kwargs)
 
     # mypy doesn't support generic __call__ on metaclasses
@@ -133,3 +132,4 @@ class AsyncConstructorType(Protocol[T_co]):
         :rtype: Awaitable[T_co]
         """
         ...
+# ruff: noqa: N999

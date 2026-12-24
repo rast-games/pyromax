@@ -1,30 +1,28 @@
 from __future__ import annotations
+
 import asyncio
-from asyncio import Task, Lock, Event
 import logging
 import threading
 import time
-from typing import TYPE_CHECKING, Any, _ProtocolMeta, TypeVar
-from collections.abc import Callable, Awaitable, Mapping
+from asyncio import Event, Lock, Task
+from collections.abc import Awaitable, Callable, Mapping
+from typing import TYPE_CHECKING, Any, TypeVar, _ProtocolMeta, cast
 
-from typing import cast
-
-from .....config import ExtraConfig, EnvelopeMapperConfigV11
-from .....mixins import AsyncInitializerMixin, AsyncConstructorMeta
-from .....protocol import EnvelopeProtocol
-from ..payloads.models import BaseUserAgentMappingModel
-from ..constants import DEVICE_TYPE_TO_USERAGENT_MODEL as DEVICE_TYPE_TO_USER_AGENT_MAP
-from ..LifecycleManager import LifecycleManager
-from ..telemetry import TelemetryManager
-from .....utils import CircuitBreaker, FingerprintGenerator, hide_func_call
-from .....interaction import AuthInteractor
+from .....config import EnvelopeMapperConfigV11, ExtraConfig
 from .....exceptions import (
-    RestartMapperError,
     MapperApiError,
+    RestartMapperError,
     UnsupportedClientVersionMapperError,
 )
-from .....models import UnsupportedClientVersionEvent, DisconnectEvent
-
+from .....interaction import AuthInteractor
+from .....mixins import AsyncConstructorMeta, AsyncInitializerMixin
+from .....models import DisconnectEvent, UnsupportedClientVersionEvent
+from .....protocol import EnvelopeProtocol
+from .....utils import CircuitBreaker, FingerprintGenerator, hide_func_call
+from ..constants import DEVICE_TYPE_TO_USERAGENT_MODEL as DEVICE_TYPE_TO_USER_AGENT_MAP
+from ..LifecycleManager import LifecycleManager
+from ..payloads.models import BaseUserAgentMappingModel
+from ..telemetry import TelemetryManager
 from .MixinProtocol import MixinProtocol
 
 if TYPE_CHECKING:
@@ -416,11 +414,11 @@ class ConstructorMixin(
         handler = self.ROUTING_API_ERRORS_MAP.get(type(error))
 
         if handler is None:
-            return None
+            return
 
         await handler(error)
 
-        return None
+        return
 
     async def _handle_disconnect(self, exception: Exception) -> bool:
 

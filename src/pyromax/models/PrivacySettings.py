@@ -10,3 +10,4 @@ class PrivacySettings(BaseMaxObject):
     phone_number_visibility: PrivacyAccess | None = None
     hide_online_status: bool | None = None
     safe_content_only: bool | None = None
+# ruff: noqa: N999

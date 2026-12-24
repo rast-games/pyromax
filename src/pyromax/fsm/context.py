@@ -1,7 +1,6 @@
 from collections.abc import Mapping
 from typing import Any, overload
 
-
 from .storage.base import BaseStorage, StateType, StorageKey
 
 
@@ -58,7 +57,6 @@ class FSMContext:
         :returns: The resulting Any | None value.
         :rtype: Any | None
         """
-        ...
 
     @overload
     async def get_value(self, key: str, default: Any) -> Any:
@@ -71,7 +69,6 @@ class FSMContext:
         :returns: The value returned by the wrapped callable or backend.
         :rtype: Any
         """
-        ...
 
     async def get_value(self, key: str, default: Any | None = None) -> Any | None:
         """Retrieve value.

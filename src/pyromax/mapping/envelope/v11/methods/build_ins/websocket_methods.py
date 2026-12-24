@@ -1,10 +1,10 @@
 from __future__ import annotations
+
 from typing import TYPE_CHECKING, Any
 
-
-from .base import LoginBuildInMappingMethod
 from ......exceptions import MapperApiError
 from ...payloads.responses import ChoiceLoginVariantResponse
+from .base import LoginBuildInMappingMethod
 
 if TYPE_CHECKING:
     from ...Mapper import Mapper

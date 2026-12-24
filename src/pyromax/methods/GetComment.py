@@ -1,7 +1,5 @@
-from typing import cast
-
-from .Base import BaseMaxApiMethod
 from ..models.Message import Message
+from .Base import BaseMaxApiMethod
 
 
 class GetCommentMethod(BaseMaxApiMethod[Message | None]):
@@ -15,12 +13,10 @@ class GetCommentMethod(BaseMaxApiMethod[Message | None]):
         if not self._max_api:
             raise RuntimeError("GetComment method not bound to MaxApi instance")
 
-        return cast(
-            Message | None,
-            await self._max_api.mapper.call_method(
-                type(self),
-                chat_id=chat_id,
-                post_id=post_id,
-                message_id=message_id,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            chat_id=chat_id,
+            post_id=post_id,
+            message_id=message_id,
         )
+# ruff: noqa: N999

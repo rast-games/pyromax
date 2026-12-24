@@ -3,12 +3,10 @@ from collections.abc import AsyncGenerator, Callable, Mapping
 from contextlib import asynccontextmanager
 from typing import Any, cast
 
-
 from redis.asyncio.client import Redis
 from redis.asyncio.connection import ConnectionPool
 from redis.asyncio.lock import Lock
 from redis.typing import ExpiryT
-
 
 from ...exceptions import DataNotDictLikeError
 from ..state import State
@@ -261,4 +259,3 @@ class RedisEventIsolation(BaseEventIsolation):
     async def close(self) -> None:
         """Close.
         """
-        pass

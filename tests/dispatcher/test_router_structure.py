@@ -1,6 +1,6 @@
 import unittest
 from collections.abc import Awaitable, Callable
-from typing import Any
+from typing import Any, ClassVar
 
 from pyromax import F
 from pyromax.dispatcher.Dispatcher import Dispatcher
@@ -49,7 +49,7 @@ class DisconnectHandlerTest(unittest.IsolatedAsyncioTestCase):
         selected: list[str] = []
 
         class DispatchApi:
-            workflow_data: dict[Any, Any] = {}
+            workflow_data: ClassVar[dict[Any, Any]] = {}
 
             async def set_app_version(
                 self,
@@ -122,7 +122,7 @@ class DisconnectHandlerTest(unittest.IsolatedAsyncioTestCase):
             seen.append(str(event.exception))
 
         class DispatchApi:
-            workflow_data = {Marker: marker}
+            workflow_data: ClassVar[dict[Any, Any]] = {Marker: marker}
 
         api = DispatchApi()
         event = DisconnectEvent(
@@ -162,7 +162,7 @@ class DisconnectHandlerTest(unittest.IsolatedAsyncioTestCase):
             errors.append(event)
 
         class DispatchApi:
-            workflow_data: dict[Any, Any] = {}
+            workflow_data: ClassVar[dict[Any, Any]] = {}
 
         disconnect = DisconnectEvent(
             exception=ConnectionError("lost"),

@@ -1,7 +1,7 @@
-from typing import cast, Any
+from typing import Any
 
-from .Base import BaseMaxApiMethod
 from ..models import FolderUpdate
+from .Base import BaseMaxApiMethod
 
 
 class UpdateFolderMethod(BaseMaxApiMethod[FolderUpdate]):
@@ -32,14 +32,12 @@ class UpdateFolderMethod(BaseMaxApiMethod[FolderUpdate]):
         if not self._max_api:
             raise RuntimeError("UpdateFolder method not bound to MaxApi instance")
 
-        return cast(
-            FolderUpdate,
-            await self._max_api.mapper.call_method(
-                type(self),
-                title=title,
-                chat_include=chat_include,
-                filters=filters,
-                folder_id=folder_id,
-                options=options,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            title=title,
+            chat_include=chat_include,
+            filters=filters,
+            folder_id=folder_id,
+            options=options,
         )
+# ruff: noqa: N999

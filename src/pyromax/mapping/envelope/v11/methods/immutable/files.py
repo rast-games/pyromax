@@ -1,9 +1,9 @@
-from .base import BaseMethod, Envelope, Cmd, Opcode
 from ...payloads.requests import (
     CreateCellForFileRequest,
     CreateCellForProfilePhotoRequest,
     GetAudioSourceRequest,
 )
+from .base import BaseMethod, Cmd, Envelope, Opcode
 
 
 class GetUrlToUploadFileMethod(BaseMethod):
@@ -87,8 +87,8 @@ class GetAudioSourcesMethod(BaseMethod):
 
 
 __all__ = [
-    "GetUrlToUploadFileMethod",
-    "GetFileLinkMethod",
     "CreateCellForProfilePhotoMethod",
     "GetAudioSourcesMethod",
+    "GetFileLinkMethod",
+    "GetUrlToUploadFileMethod",
 ]

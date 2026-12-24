@@ -1,21 +1,21 @@
 from __future__ import annotations
-import asyncio
-import logging
-from typing import Any, TYPE_CHECKING
 
-from websockets import Origin, ConnectionClosed, ConcurrencyError
+import logging
+from typing import TYPE_CHECKING, Any
+
+from websockets import ConcurrencyError, ConnectionClosed, Origin
 from websockets.asyncio.client import ClientConnection, connect
 
-from .bases import StreamTransport
-from .registry import register_transport
 from ..encoding import BaseEncoding
 from ..exceptions import (
+    CloseTransportError,
     ConnectTransportError,
     ReceivingTransportError,
     SendingTransportError,
-    CloseTransportError,
 )
 from ..utils import hide_func_call
+from .bases import StreamTransport
+from .registry import register_transport
 
 if TYPE_CHECKING:
     from ..config import ExtraConfig
@@ -30,7 +30,7 @@ if TYPE_CHECKING:
 @register_transport("Websocket")
 class WebSocketTransport(StreamTransport[BaseEncoding[Any, Any, Any, Any]]):
     # BASE_EXCEPTION_FOR_TRANSPORT = WebSocketException
-    # OTHER_EXCEPTIONS_FOR_TRANSPORT = [WebSocketClosedException]
+    # OTHER_EXCEPTIONS_FOR_TRANSPORT: ClassVar[list[type[Exception]]] = [WebSocketClosedException]
 
     def __init__(
         self,
@@ -127,7 +127,7 @@ class WebSocketTransport(StreamTransport[BaseEncoding[Any, Any, Any, Any]]):
                     # ping_timeout=0.01,
                     # just a for tests
                 )
-        except asyncio.TimeoutError as e:
+        except TimeoutError as e:
             self.__logger.warning(
                 "Websocket url=%s connection handshake timed out", self.url
             )
@@ -151,8 +151,8 @@ class WebSocketTransport(StreamTransport[BaseEncoding[Any, Any, Any, Any]]):
                 await ws.close()
                 await ws.wait_closed()
             except Exception as e:
-                self.__logger.error(
-                    "Handle unknown error while transport closing=%s", e, exc_info=True
+                self.__logger.exception(
+                    "Handle unknown error while transport closing"
                 )
                 raise CloseTransportError(f"Socket transport closing error: {e}") from e
             self.ws = None

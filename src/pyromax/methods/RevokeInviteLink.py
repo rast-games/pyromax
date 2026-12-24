@@ -1,7 +1,5 @@
-from typing import cast
-
-from .Base import BaseMaxApiMethod
 from ..models.Chat import Chat
+from .Base import BaseMaxApiMethod
 
 
 class RevokeInviteLinkMethod(BaseMaxApiMethod[Chat]):
@@ -17,10 +15,8 @@ class RevokeInviteLinkMethod(BaseMaxApiMethod[Chat]):
         if not self._max_api:
             raise RuntimeError("ResolveGroupByLink method not bound to MaxApi instance")
 
-        return cast(
-            Chat,
-            await self._max_api.mapper.call_method(
-                type(self),
-                chat_id=chat_id,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            chat_id=chat_id,
         )
+# ruff: noqa: N999

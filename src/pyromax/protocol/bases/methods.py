@@ -1,4 +1,4 @@
-from typing import Protocol, TypeVar, Any
+from typing import Any, Protocol, TypeVar
 
 from .request_response import Request
 
@@ -14,4 +14,3 @@ class BaseMaxProtocolMethod(Protocol[T]):
         :returns: The resulting T value.
         :rtype: T
         """
-        pass

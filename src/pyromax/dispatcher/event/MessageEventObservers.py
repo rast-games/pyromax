@@ -1,16 +1,16 @@
 from collections.abc import Callable
 from typing import Any
 
-from .StandardMaxEventObserver import StandardMaxEventObserver
-from ...models import Message
 from ...filters import (
     Filter,
     FromMeFilter,
     MessageForwardFromFilter,
-    ReplyToMessageFilter,
     MessageRemovedFilter,
+    ReplyToMessageFilter,
 )
+from ...models import Message
 from .Handler import FilterObject
+from .StandardMaxEventObserver import StandardMaxEventObserver
 
 
 class MessageEventObserver(StandardMaxEventObserver[Message]):
@@ -116,3 +116,4 @@ class RemovedMessageEventObserver(MessageEventObserver):
         return await StandardMaxEventObserver.is_my_update(self, update) and bool(
             await removed_filter(update, data={Message: update})
         )
+# ruff: noqa: N999

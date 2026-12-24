@@ -2,60 +2,65 @@ from __future__ import annotations
 
 import base64
 from abc import ABC, abstractmethod
-from typing import Any, TypeVar, Generic, cast, Optional
 from http import HTTPStatus
 from io import BytesIO
-
-from typing_extensions import Self, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Generic, Self, TypeVar, cast
 
 import aiohttp
 from pydantic import BaseModel, Field
 
+from ......exceptions import AttachmentUploadError, DownloadFileError
+
+# from ...payloads.models import BaseFilePayloadMapping, VideoPayloadMapping, PhotoPayloadMapping, FilePayloadMapping
+from ......models.Attachments import (
+    BaseFileAttachment,
+    FileAttachment,
+    PhotoAttachment,
+    VideoAttachment,
+    VideoNoteAttachment,
+    VoiceAttachment,
+)
+from .....bases import BaseMapper
+from ...constants import Opcode
+from ...methods.immutable import GetAudioSourcesMethod, GetFileLinkMethod
+from ...payloads.models import (
+    BaseFileMappingModel,
+    FileMappingModel,
+    PhotoMappingModel,
+    VideoMappingModel,
+    VideoNoteMappingModel,
+    VoiceMappingModel,
+)
 from ...payloads.requests import (
     FileToPayloadRequest,
     PhotoToPayloadRequest,
     VideoToPayloadRequest,
 )
 
-# from ...payloads.models import BaseFilePayloadMapping, VideoPayloadMapping, PhotoPayloadMapping, FilePayloadMapping
-from ......models.Attachments import (
-    VideoAttachment,
-    VoiceAttachment,
-    VideoNoteAttachment,
-    FileAttachment,
-    PhotoAttachment,
-    BaseFileAttachment,
-)
-from ...constants import Opcode
-from ...payloads.models import (
-    PhotoMappingModel,
-    VideoMappingModel,
-    VoiceMappingModel,
-    VideoNoteMappingModel,
-    FileMappingModel,
-    BaseFileMappingModel,
-)
-from .....bases import BaseMapper
-from ...methods.immutable import GetFileLinkMethod, GetAudioSourcesMethod
-from ......exceptions import DownloadFileError, AttachmentUploadError
-
 if TYPE_CHECKING:
     from ......protocol import BaseMaxProtocol
+    from ...Mapper import Mapper
 
 try:
-    from tinytag import TinyTag
+    import tinytag
 except ImportError:
-    TinyTag = None
+    tinytag = None  # type: ignore[assignment]
 
 BodyType = TypeVar("BodyType")
-DumpReturn = TypeVar("DumpReturn", bound=BaseFileMappingModel, covariant=True)
+DumpReturn_co = TypeVar("DumpReturn_co", bound=BaseFileMappingModel, covariant=True)
+
+
+def _as_envelope_mapper(
+    mapper: BaseMapper[BaseMaxProtocol[Any, Any], BaseFileMappingModel],
+) -> Mapper:
+    return cast("Mapper", mapper)
 
 
 class BaseFileMapping(
     BaseFileAttachment,
     BaseModel,
-    Generic[BodyType, DumpReturn],
     ABC,
+    Generic[BodyType, DumpReturn_co],
 ):
     data: bytes | None = Field(repr=False)
     url: str | None = None
@@ -106,13 +111,12 @@ class BaseFileMapping(
         return self
 
     @abstractmethod
-    def dump_it(self) -> list[DumpReturn]:
+    def dump_it(self) -> list[DumpReturn_co]:
         """Dump it.
 
         :returns: The resulting collection.
-        :rtype: list[DumpReturn]
+        :rtype: list[DumpReturn_co]
         """
-        pass
 
     async def _upload_data_to_url(self, upload_url: str) -> None:
         """Upload data to url.
@@ -121,17 +125,16 @@ class BaseFileMapping(
         :type upload_url: str
         """
         try:
-            async with aiohttp.ClientSession() as session:
-                async with session.post(
-                    url=upload_url,
-                    data=self.body,
-                    headers=self.headers,
-                ) as response:
-                    if response.status != HTTPStatus.OK:
-                        raise AttachmentUploadError(
-                            "upload failed with status " f"{response.status}"
-                        )
-                    await self._parse_response(response=response)
+            async with aiohttp.ClientSession() as session, session.post(
+                url=upload_url,
+                data=self.body,
+                headers=self.headers,
+            ) as response:
+                if response.status != HTTPStatus.OK:
+                    raise AttachmentUploadError(
+                        "upload failed with status " f"{response.status}"
+                    )
+                await self._parse_response(response=response)
         except aiohttp.ClientError as e:
             raise AttachmentUploadError("failed to upload data to url") from e
 
@@ -167,7 +170,6 @@ class BaseFileMapping(
         :returns: The resulting collection.
         :rtype: list[dict[str, Any]]
         """
-        pass
 
     async def _parse_response(self, response: aiohttp.ClientResponse) -> None:
         """Parse response.
@@ -195,11 +197,10 @@ class BaseFileMapping(
         :returns: The resulting str | None value.
         :rtype: str | None
         """
-        pass
 
 
 class PhotoMapping(
-    BaseFileMapping[Optional[dict[str, bytes]], PhotoMappingModel],
+    BaseFileMapping[dict[str, bytes] | None, PhotoMappingModel],
     PhotoAttachment,
 ):
     photo_ids: list[str] = []
@@ -293,7 +294,7 @@ class PhotoMapping(
 
 
 class VideoMapping(
-    BaseFileMapping[Optional[bytes], VideoMappingModel],
+    BaseFileMapping[bytes | None, VideoMappingModel],
     VideoAttachment,
 ):
     token: str
@@ -318,16 +319,16 @@ class VideoMapping(
         """
         quality = kwargs.get("quality", "MP4_720")
         method = GetFileLinkMethod(opcode=Opcode.GET_VIDEO, file=file)
-        method.mapper = mapper
-        response_future = await mapper.send(method=method)
+        envelope_mapper = _as_envelope_mapper(mapper)
+        method.mapper = envelope_mapper
+        response_future = await envelope_mapper.send(method=method)
         response_envelope = response_future
         response = response_envelope.payload
         url = response.get(quality)
         if url is None:
             for value in response.values():
                 if isinstance(value, str) and (
-                    value.startswith("https://maxvd")
-                    or value.startswith("https://v.oneme.ru")
+                    value.startswith(("https://maxvd", "https://v.oneme.ru"))
                 ):
                     return value
         return cast(str, url)
@@ -372,14 +373,17 @@ class DurationMixin:
         if self.duration is not None:
             return self.duration
 
-        if not TinyTag:
+        if tinytag is None:
             raise RuntimeError(
                 "Automatic video duration detection requires the 'video' extra. "
                 "Install it with `uv add 'pyromax[video]'` "
                 "or pass duration manually."
             )
 
-        tag = TinyTag.get(
+        if self.data is None:
+            raise ValueError("Cannot determine duration without file data")
+
+        tag = tinytag.TinyTag.get(
             file_obj=BytesIO(self.data),
             tags=False,
             duration=True,
@@ -393,7 +397,7 @@ class DurationMixin:
 
 class VideoNoteMapping(
     VideoMapping,
-    BaseFileMapping[Optional[bytes], VideoNoteMappingModel],
+    BaseFileMapping[bytes | None, VideoNoteMappingModel],
     VideoNoteAttachment,
     DurationMixin,
 ):
@@ -429,7 +433,7 @@ class VideoNoteMapping(
 
 class VoiceMapping(
     VideoMapping,
-    BaseFileMapping[Optional[bytes], VideoMappingModel],
+    BaseFileMapping[bytes | None, VideoMappingModel],
     VoiceAttachment,
     DurationMixin,
 ):
@@ -472,7 +476,7 @@ class VoiceMapping(
     async def get_url_to_download(
         cls,
         mapper: BaseMapper[BaseMaxProtocol[Any, Any], BaseFileMappingModel],
-        file: VoiceMappingModel,
+        file: Any,
         **kwargs: Any,
     ) -> str | None:
         method = GetAudioSourcesMethod(
@@ -481,8 +485,9 @@ class VoiceMapping(
             message_id=file.message_id,
             chat_id=file.chat_id,
         )
-        method.mapper = mapper
-        response_future = await mapper.send(method=method)
+        envelope_mapper = _as_envelope_mapper(mapper)
+        method.mapper = envelope_mapper
+        response_future = await envelope_mapper.send(method=method)
 
         response = response_future
 
@@ -530,7 +535,7 @@ class VoiceMapping(
 
 
 class FileMapping(
-    BaseFileMapping[Optional[bytes], FileMappingModel],
+    BaseFileMapping[bytes | None, FileMappingModel],
     FileAttachment,
 ):
     token: str
@@ -553,7 +558,7 @@ class FileMapping(
         :returns: The resulting str | None value.
         :rtype: str | None
         """
-        response_future = await mapper.send(
+        response_future = await _as_envelope_mapper(mapper).send(
             method=GetFileLinkMethod(opcode=Opcode.GET_FILE, file=file)
         )
 
@@ -694,3 +699,4 @@ async def get_file_url(
     translate_model = MAPPING_MODEL_TO_FILE_MAPPING[type(file)]
 
     return await translate_model.get_url_to_download(file=file, mapper=mapper, **kwargs)
+# ruff: noqa: N999

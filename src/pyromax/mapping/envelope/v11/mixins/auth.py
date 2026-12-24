@@ -1,69 +1,69 @@
 from __future__ import annotations
+
 import asyncio
 import uuid
 from collections.abc import Callable, Coroutine
-from typing import Any, TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 
-from .....config import ExtraConfig
-from .....models import (
-    Profile,
-    Chat,
-    Contact,
-    TwoFactorAction,
-    RegistrationConfig,
-)
-from .....config import EnvelopeMapperConfigV11
-from .....interaction import PasswordRequest
-from .....exceptions import AuthInputRequired
-from ..payloads.models import BaseUserAgentMappingModel, ProfileOptionsMappingModel
-from ..methods.immutable import (
-    SendUserAgentMethod,
-    SendAuthTokenMethod,
-    GetMetadataForLoginMethod,
-    SendKeepAlivePingMethod,
-    Resolve2FAMethod,
-    StartSMSAuthMethod,
-    VerifySMSCodeMethod,
-    TrackLoginMethod,
-    ConfirmRegistrationMethod,
-    GetEmailCodeMethod,
-    VerifyEmailMethod,
-    SetHintMethod,
-    SetPasswordMethod,
-    GetTrackIdFor2FAMethod,
-    SetTwoFactorMethod,
-    GetUserDataMethod,
-    CheckPasswordMethod,
-    RemoveTwoFactorMethod,
-    ApproveQrLoginMethod,
-)
-from ..payloads.responses import (
-    AuthResponse,
-    SuccessLoginResponse,
-    MetadataResponse,
-    ChoiceLoginVariantResponse,
-    TwoFactorLoginResponse,
-    UserAgentResponse,
-    StartSMSAuthResponse,
-    TrackLoginResponse,
-    ConfirmRegistrationResponse,
-    GetTrackIdFor2FAResponse,
-)
-from ..translate.ToDTO import translate_models
-from ..translate.FromDTO import reverse_translate_two_factor_actions
-from .....utils import Backoff
+from .....config import EnvelopeMapperConfigV11, ExtraConfig
 from .....exceptions import (
-    MapperCancelledError,
-    RestartMapperError,
+    AuthInputRequired,
     BaseMapperError,
-    MapperTransportError,
-    MapperApiError,
     CircuitBreakerOpenError,
+    MapperApiError,
+    MapperCancelledError,
+    MapperTransportError,
     NeedReloginMapperError,
+    RestartMapperError,
     UnsupportedClientVersionMapperError,
 )
+from .....interaction import PasswordRequest
+from .....models import (
+    Chat,
+    Contact,
+    Profile,
+    RegistrationConfig,
+    TwoFactorAction,
+)
+from .....utils import Backoff
 from ..constants import DEFAULT_BACKOFF_CONFIG, ErrorCode
 from ..LifecycleManager import LifecycleManager, OnlyUserAgentAuthContainer
+from ..methods.immutable import (
+    ApproveQrLoginMethod,
+    CheckPasswordMethod,
+    ConfirmRegistrationMethod,
+    GetEmailCodeMethod,
+    GetMetadataForLoginMethod,
+    GetTrackIdFor2FAMethod,
+    GetUserDataMethod,
+    RemoveTwoFactorMethod,
+    Resolve2FAMethod,
+    SendAuthTokenMethod,
+    SendKeepAlivePingMethod,
+    SendUserAgentMethod,
+    SetHintMethod,
+    SetPasswordMethod,
+    SetTwoFactorMethod,
+    StartSMSAuthMethod,
+    TrackLoginMethod,
+    VerifyEmailMethod,
+    VerifySMSCodeMethod,
+)
+from ..payloads.models import BaseUserAgentMappingModel, ProfileOptionsMappingModel
+from ..payloads.responses import (
+    AuthResponse,
+    ChoiceLoginVariantResponse,
+    ConfirmRegistrationResponse,
+    GetTrackIdFor2FAResponse,
+    MetadataResponse,
+    StartSMSAuthResponse,
+    SuccessLoginResponse,
+    TrackLoginResponse,
+    TwoFactorLoginResponse,
+    UserAgentResponse,
+)
+from ..translate.FromDTO import reverse_translate_two_factor_actions
+from ..translate.ToDTO import translate_models
 
 if TYPE_CHECKING:
     from .....core import MaxApi
@@ -500,12 +500,12 @@ class AuthMixin(MixinProtocol):
 
         expected_capabilities = [TwoFactorAction.SET_PASSWORD]
 
-        if has_hint:
-            if TwoFactorAction.HINT not in expected_capabilities:
-                expected_capabilities.append(TwoFactorAction.HINT)
-        if has_email:
-            if TwoFactorAction.EMAIL not in expected_capabilities:
-                expected_capabilities.append(TwoFactorAction.EMAIL)
+        if has_hint and TwoFactorAction.HINT not in expected_capabilities:
+
+            expected_capabilities.append(TwoFactorAction.HINT)
+        if has_email and TwoFactorAction.EMAIL not in expected_capabilities:
+
+            expected_capabilities.append(TwoFactorAction.EMAIL)
 
         await self.send(
             method=SetTwoFactorMethod(
@@ -578,7 +578,6 @@ class AuthMixin(MixinProtocol):
                 remove2fa=remove_2fa,
             )
         )
-        return None
 
     async def approve_qr_login(self, qr_link: str) -> None:
         """Approve qr login.
@@ -591,7 +590,6 @@ class AuthMixin(MixinProtocol):
                 qr_link=qr_link,
             )
         )
-        return None
 
     async def check_2fa(self) -> bool:
         """Check 2fa.
@@ -845,7 +843,7 @@ class AuthMixin(MixinProtocol):
             raise
         except UnsupportedClientVersionMapperError:
             raise
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - handle backend exceptions at the API boundary
             self._logger.error("Failed to login: %s - %s", e.__class__.__name__, e)
             await login_backoff.asleep()
             raise RestartMapperError("Failed to login")

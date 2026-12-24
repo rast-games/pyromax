@@ -1,12 +1,12 @@
 from abc import abstractmethod
 from typing import Generic
 
-from .base import BaseMaxProtocol, RequestType, ResponseType, TRANSPORT_TYPE
+from .base import TRANSPORT_TYPE, BaseMaxProtocol, RequestType_contra, ResponseType_co
 
 
 class StreamMaxProtocol(
-    BaseMaxProtocol[RequestType, ResponseType, TRANSPORT_TYPE],
-    Generic[RequestType, ResponseType, TRANSPORT_TYPE],
+    BaseMaxProtocol[RequestType_contra, ResponseType_co, TRANSPORT_TYPE],
+    Generic[RequestType_contra, ResponseType_co, TRANSPORT_TYPE],
 ):
 
     @abstractmethod
@@ -19,12 +19,10 @@ class StreamMaxProtocol(
         :param gen: The current error gen.
         :type gen: int
         """
-        pass
 
     @abstractmethod
     async def close(self) -> None:
         """Close."""
-        pass
 
     @property
     @abstractmethod
@@ -34,4 +32,4 @@ class StreamMaxProtocol(
         :returns: The resulting StreamTransport value.
         :rtype: StreamTransport
         """
-        pass
+# ruff: noqa: N999

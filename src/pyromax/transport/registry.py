@@ -1,14 +1,11 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from .bases import BaseTransport
 
-if TYPE_CHECKING:
-    pass
-
-TRANSPORTS = {}
+TRANSPORTS: dict[str, type[BaseTransport[Any]]] = {}
 
 
 def register_transport(
@@ -21,7 +18,7 @@ def register_transport(
     :returns: The decorator Callable[[type[BaseTransport]], type[BaseTransport]].
     :rtype: Callable[[type[BaseTransport]], type[BaseTransport]]
     """
-    global TRANSPORTS
+
 
     def wrapper(cls: type[BaseTransport[Any]]) -> type[BaseTransport[Any]]:
         """Wrapper.

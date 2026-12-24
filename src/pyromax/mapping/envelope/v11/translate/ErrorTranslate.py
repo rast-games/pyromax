@@ -32,3 +32,4 @@ def translate_error_response(
     translated_error.message = error.error_message
     translated_error.error = error.error
     return translated_error
+# ruff: noqa: N999

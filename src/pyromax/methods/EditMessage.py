@@ -1,7 +1,7 @@
-from typing import Any, cast
+from typing import Any
 
+from ..models import BaseFileAttachment, Message
 from .Base import BaseMaxApiMethod
-from ..models import Message, BaseFileAttachment
 
 
 class EditMessageMethod(BaseMaxApiMethod[Message]):
@@ -32,14 +32,12 @@ class EditMessageMethod(BaseMaxApiMethod[Message]):
         if not self._max_api:
             raise RuntimeError("EditMessage method not bound to MaxApi instance")
 
-        return cast(
-            Message,
-            await self._max_api.mapper.call_method(
-                type(self),
-                chat_id=chat_id,
-                message_id=message_id,
-                text=text,
-                attaches=attaches,
-                **kwargs,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            chat_id=chat_id,
+            message_id=message_id,
+            text=text,
+            attaches=attaches,
+            **kwargs,
         )
+# ruff: noqa: N999

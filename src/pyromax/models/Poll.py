@@ -1,11 +1,10 @@
 from typing import Generic, cast
 
-
 from typing_extensions import TypeVar
 
+from .Attachments import BaseFileAttachment
 from .base import BaseMaxObject
 from .enum import PollFlags
-from .Attachments import BaseFileAttachment
 
 
 class PollVote(BaseMaxObject):
@@ -59,3 +58,4 @@ class Poll(BaseFileAttachment, Generic[NoneOrNever]):
 #         version: int | NoneOrNever
 #         state: PollState | NoneOrNever
 # else:
+# ruff: noqa: N999

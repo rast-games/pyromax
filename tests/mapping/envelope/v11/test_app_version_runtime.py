@@ -16,8 +16,8 @@ from pyromax.exceptions import (
     MapperTransportError,
     UnsupportedClientVersionMapperError,
 )
-from pyromax.mapping.envelope.v11.LifecycleManager import LifecycleManager
 from pyromax.mapping.envelope.v11.constants import ErrorCode
+from pyromax.mapping.envelope.v11.LifecycleManager import LifecycleManager
 from pyromax.mapping.envelope.v11.methods.build_ins.socket_methods import (
     SocketLoginBuildInMappingMethod,
 )

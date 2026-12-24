@@ -1,11 +1,12 @@
 from __future__ import annotations
-from datetime import datetime, timedelta
-from typing import Literal, Any, TYPE_CHECKING
 
-from .base import BaseMaxObject
-from .ReadState import ReadState
-from .EmojiReaction import EmojiReaction
+from datetime import datetime, timedelta
+from typing import TYPE_CHECKING, Any, Literal, Never
+
 from .Attachments import BaseFileAttachment
+from .base import BaseMaxObject
+from .EmojiReaction import EmojiReaction
+from .ReadState import ReadState
 
 
 class MessageLink(BaseMaxObject):
@@ -36,18 +37,16 @@ class Message(BaseMaxObject):
 
     if TYPE_CHECKING:
         from .Attachments import (
-            VideoAttachment,
-            VoiceAttachment,
-            VideoNoteAttachment,
+            BaseFileAttachment,
             FileAttachment,
             PhotoAttachment,
-            BaseFileAttachment,
+            VideoAttachment,
+            VideoNoteAttachment,
+            VoiceAttachment,
         )
         from .Poll import Poll
 
-        from typing import Never
-
-        attaches: list[  # type: ignore[valid-type]
+        attaches: list[
             VideoAttachment
             | VideoNoteAttachment
             | VoiceAttachment
@@ -86,7 +85,7 @@ class Message(BaseMaxObject):
         """
 
         return await self.max_api.send_message(
-            text=text,
+            text=text or "",
 	        chat_id=self.chat_id,
 	        attaches=attaches,
 	        link=link,
@@ -264,3 +263,4 @@ class Message(BaseMaxObject):
             chat_id=self.chat_id,
             message_ids=msg_ids,
         )
+# ruff: noqa: N999

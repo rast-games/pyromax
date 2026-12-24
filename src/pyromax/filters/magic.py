@@ -1,18 +1,18 @@
 from __future__ import annotations
 
-from typing import Any, TYPE_CHECKING, cast
-
-from .base import Filter
-from ..models import BaseMaxObject
+from typing import TYPE_CHECKING, Any, cast
 
 from magic_filter import MagicFilter as _MagicFilter
+
+from ..models import BaseMaxObject
+from .base import Filter
 
 if TYPE_CHECKING:
     from ..dispatcher.event import ResolvedUpdate
 
 
 class AlwaysEqual:
-    def __eq__(self, other: Any) -> bool:
+    def __eq__(self, other: object) -> bool:
         """Eq.
 
         :param other: The other value.

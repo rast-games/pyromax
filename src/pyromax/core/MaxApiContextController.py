@@ -1,7 +1,6 @@
 from __future__ import annotations
-from typing import Any, TYPE_CHECKING
 
-from typing_extensions import Self
+from typing import TYPE_CHECKING, Any, Self
 
 from pydantic import BaseModel, PrivateAttr
 
@@ -14,13 +13,13 @@ class ContextController(BaseModel):
 
     _max_api: MaxApi | None = PrivateAttr()
 
-    def model_post_init(self, __context: Any) -> None:
+    def model_post_init(self, context: Any, /) -> None:
         """Store the bot instance from Pydantic context if present.
 
-        :param __context: Pydantic validation context.
-        :type __context: Any
+        :param context: Pydantic validation context.
+        :type context: Any
         """
-        self._max_api = __context.get("max_api") if __context else None
+        self._max_api = context.get("max_api") if context else None
 
     def as_(self, max_api: MaxApi | None) -> Self:
         """Bind object to a bot instance.
@@ -56,3 +55,4 @@ class ContextController(BaseModel):
                 f"MaxApi instance has not been bound to {self.__class__.__name__} object."
             )
         return self._max_api
+# ruff: noqa: N999

@@ -1,11 +1,10 @@
-from typing import Union
 
-from .Base import BaseMaxApiMethod
 from ..models import BaseFileAttachment
+from .Base import BaseMaxApiMethod
 
 
 class DownloadFileMethod(
-    BaseMaxApiMethod[Union[tuple[bytes, dict[str, str]], tuple[None, None]]]
+    BaseMaxApiMethod[tuple[bytes, dict[str, str]] | tuple[None, None]]
 ):
     async def __call__(
         self, file: BaseFileAttachment
@@ -21,9 +20,8 @@ class DownloadFileMethod(
         if not self._max_api:
             raise RuntimeError("DownloadFile method not bound to MaxApi instance")
 
-        return await self._max_api.mapper.download_file(file=file)
-
-        # return await self._max_api.mapper.call_method(
-        #     type(self),
-        #     file=file
-        # )
+        return await self._max_api.mapper.call_method(
+            type(self),
+            file=file,
+        )
+# ruff: noqa: N999

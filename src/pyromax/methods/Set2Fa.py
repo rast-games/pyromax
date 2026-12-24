@@ -1,8 +1,8 @@
 from collections.abc import Callable, Coroutine
-from typing import Any, cast
+from typing import Any
 
-from .Base import BaseMaxApiMethod
 from ..models import TwoFactorAction
+from .Base import BaseMaxApiMethod
 
 NoneType = type(None)
 
@@ -32,14 +32,12 @@ class Set2FaMethod(BaseMaxApiMethod[NoneType]):
         """
         if not self._max_api:
             raise RuntimeError("Set2Fa method not bound to MaxApi instance")
-        return cast(
-            None,
-            await self._max_api.mapper.call_method(
-                type(self),
-                password=password,
-                email=email,
-                hint=hint,
-                email_code_getter=email_code_getter,
-                two_factor_actions=two_factor_actions,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            password=password,
+            email=email,
+            hint=hint,
+            email_code_getter=email_code_getter,
+            two_factor_actions=two_factor_actions,
         )
+# ruff: noqa: N999

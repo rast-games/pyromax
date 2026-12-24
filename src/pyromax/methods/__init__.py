@@ -1,139 +1,167 @@
-from .Base import BaseMaxApiMethod
-from .SendMessage import SendMessageMethod
-from .ForwardMessage import ForwardMessageMethod
-from .EditMessage import EditMessageMethod
-from .GetMessages import GetMessagesMethod
-from .GetChatHistory import GetChatHistoryMethod
-from .DeleteMessages import DeleteMessagesMethod
-from .PinMessage import PinMessageMethod
+from .AddAdmin import AddAdminMethod
+from .AddCommentReaction import AddCommentReactionMethod
+from .AddContact import AddContactMethod
 from .AddReaction import AddReactionMethod
-from .RemoveReaction import RemoveReactionMethod
-from .GetReactions import GetReactionsMethod
-from .DownloadFile import DownloadFileMethod
-from .UploadFile import UploadFileMethod
-from .ReadMessage import ReadMessageMethod
-from .CreateGroup import CreateGroupMethod
-from .InviteUsersToGroup import InviteUsersToGroupMethod
-from .RemoveUsersFromGroup import RemoveUsersFromGroupMethod
-from .ChangeGroupSettings import ChangeGroupSettingsMethod
+from .ApproveQrLogin import ApproveQrLoginMethod
+from .Base import BaseMaxApiMethod
+from .BlockCommentAuthor import BlockCommentAuthorMethod
+from .Calls import (
+    AcceptCallMethod,
+    AuthenticateCallsMethod,
+    ChangeCallMediaSettingsMethod,
+    CreateCallConversationMethod,
+    CreateCallMethod,
+    GetCallRoomsMethod,
+    GetCallsTokenMethod,
+    LinkCallToChatMethod,
+    NextCallSignalingUpdateMethod,
+    SendCallCustomDataMethod,
+    StartCallMethod,
+    TransmitCallDataMethod,
+    UpdateCallDisplayLayoutMethod,
+)
 from .ChangeGroupProfile import ChangeGroupProfileMethod
-from .JoinGroup import JoinGroupMethod, JoinChannelMethod
-from .ResolveGroupByLink import ResolveGroupByLinkMethod
-from .RevokeInviteLink import RevokeInviteLinkMethod
-from .GetChats import GetChatsMethod
-from .LeaveGroup import LeaveGroupMethod, LeaveChannelMethod
-from .FetchChats import FetchChatsMethod
-from .GetJoinRequests import GetJoinRequestsMethod
+from .ChangeGroupSettings import ChangeGroupSettingsMethod
+from .ChangePassword import ChangePasswordMethod
+from .ChangeProfile import ChangeProfileMethod
+from .ChangeProfileSettings import ChangeProfileSettingsMethod
+from .Check2Fa import Check2FaMethod
+from .CloseAllSessions import CloseAllSessionsMethod
 from .ConfirmJoinRequests import ConfirmJoinRequestsMethod
+from .CreateFolder import CreateFolderMethod
+from .CreateGroup import CreateGroupMethod
+from .CreatePoll import CreatePollMethod
 from .DeclineJoinRequests import DeclineJoinRequestsMethod
 from .DeleteChat import DeleteChatMethod
-from .AddAdmin import AddAdminMethod
-from .Set2Fa import Set2FaMethod
-from .Remove2Fa import Remove2FaMethod
-from .ChangePassword import ChangePasswordMethod
-from .Check2Fa import Check2FaMethod
-from .ApproveQrLogin import ApproveQrLoginMethod
-from .ChangeProfile import ChangeProfileMethod
-from .CreateFolder import CreateFolderMethod
-from .GetFolders import GetFoldersMethod
-from .UpdateFolder import UpdateFolderMethod
-from .DeleteFolders import DeleteFoldersMethod
-from .CloseAllSessions import CloseAllSessionsMethod
-from .Logout import LogoutMethod
-from .SetPresence import SetPresenceMethod
-from .GetMembersByIds import GetMembersByIdsMethod
-from .GetUsers import GetUsersMethod
-from .SearchByPhone import SearchByPhoneMethod
-from .GetSessions import GetSessionsMethod
-from .GetChatId import GetChatIdMethod
-from .AddContact import AddContactMethod
-from .RemoveContact import RemoveContactMethod
-from .ImportContacts import ImportContactsMethod
-from .CreatePoll import CreatePollMethod
-from .VotePoll import VotePollMethod
-from .ChangeProfileSettings import ChangeProfileSettingsMethod
-from .SendComment import SendCommentMethod
-from .FetchComments import FetchCommentsMethod
-from .EditComment import EditCommentMethod
 from .DeleteComment import DeleteCommentMethod
-from .AddCommentReaction import AddCommentReactionMethod
-from .SetChannelComments import SetChannelCommentsMethod
+from .DeleteFolders import DeleteFoldersMethod
+from .DeleteMessages import DeleteMessagesMethod
+from .DeleteUserComments import DeleteUserCommentsMethod
+from .DownloadFile import DownloadFileMethod
+from .EditComment import EditCommentMethod
+from .EditMessage import EditMessageMethod
+from .FetchChats import FetchChatsMethod
+from .FetchComments import FetchCommentsMethod
+from .ForwardMessage import ForwardMessageMethod
+from .GetChatHistory import GetChatHistoryMethod
+from .GetChatId import GetChatIdMethod
+from .GetChats import GetChatsMethod
 from .GetComment import GetCommentMethod
 from .GetComments import GetCommentsMethod
-from .RemoveCommentReaction import RemoveCommentReactionMethod
-from .SubscribeComments import SubscribeCommentsMethod
 from .GetCommentsInfo import GetCommentsInfoMethod
-from .DeleteUserComments import DeleteUserCommentsMethod
-from .BlockCommentAuthor import BlockCommentAuthorMethod
+from .GetFolders import GetFoldersMethod
+from .GetJoinRequests import GetJoinRequestsMethod
+from .GetMembersByIds import GetMembersByIdsMethod
+from .GetMessages import GetMessagesMethod
+from .GetReactions import GetReactionsMethod
+from .GetSessions import GetSessionsMethod
+from .GetUsers import GetUsersMethod
+from .ImportContacts import ImportContactsMethod
+from .InviteUsersToGroup import InviteUsersToGroupMethod
+from .JoinGroup import JoinChannelMethod, JoinGroupMethod
+from .LeaveGroup import LeaveChannelMethod, LeaveGroupMethod
+from .Logout import LogoutMethod
+from .PinMessage import PinMessageMethod
+from .ReadMessage import ReadMessageMethod
+from .Remove2Fa import Remove2FaMethod
+from .RemoveCommentReaction import RemoveCommentReactionMethod
+from .RemoveContact import RemoveContactMethod
+from .RemoveReaction import RemoveReactionMethod
+from .RemoveUsersFromGroup import RemoveUsersFromGroupMethod
+from .ResolveGroupByLink import ResolveGroupByLinkMethod
+from .RevokeInviteLink import RevokeInviteLinkMethod
+from .SearchByPhone import SearchByPhoneMethod
+from .SendComment import SendCommentMethod
+from .SendMessage import SendMessageMethod
+from .Set2Fa import Set2FaMethod
+from .SetChannelComments import SetChannelCommentsMethod
+from .SetPresence import SetPresenceMethod
+from .SubscribeComments import SubscribeCommentsMethod
+from .UpdateFolder import UpdateFolderMethod
+from .UploadFile import UploadFileMethod
+from .VotePoll import VotePollMethod
 
 __all__ = [
-    "BaseMaxApiMethod",
-    "SendMessageMethod",
-    "ForwardMessageMethod",
-    "EditMessageMethod",
-    "GetMessagesMethod",
-    "GetChatHistoryMethod",
-    "DeleteMessagesMethod",
-    "PinMessageMethod",
+    "AcceptCallMethod",
+    "AddAdminMethod",
+    "AddCommentReactionMethod",
+    "AddContactMethod",
     "AddReactionMethod",
-    "RemoveReactionMethod",
-    "GetReactionsMethod",
-    "ReadMessageMethod",
-    "DownloadFileMethod",
-    "UploadFileMethod",
-    "CreateGroupMethod",
-    "InviteUsersToGroupMethod",
-    "RemoveUsersFromGroupMethod",
-    "ChangeGroupSettingsMethod",
+    "ApproveQrLoginMethod",
+    "AuthenticateCallsMethod",
+    "BaseMaxApiMethod",
+    "BlockCommentAuthorMethod",
+    "ChangeCallMediaSettingsMethod",
     "ChangeGroupProfileMethod",
-    "JoinGroupMethod",
-    "JoinChannelMethod",
-    "ResolveGroupByLinkMethod",
-    "RevokeInviteLinkMethod",
-    "GetChatsMethod",
-    "LeaveGroupMethod",
-    "LeaveChannelMethod",
-    "FetchChatsMethod",
-    "GetJoinRequestsMethod",
+    "ChangeGroupSettingsMethod",
+    "ChangePasswordMethod",
+    "ChangeProfileMethod",
+    "ChangeProfileSettingsMethod",
+    "Check2FaMethod",
+    "CloseAllSessionsMethod",
     "ConfirmJoinRequestsMethod",
+    "CreateCallConversationMethod",
+    "CreateCallMethod",
+    "CreateFolderMethod",
+    "CreateGroupMethod",
+    "CreatePollMethod",
     "DeclineJoinRequestsMethod",
     "DeleteChatMethod",
-    "AddAdminMethod",
-    "Set2FaMethod",
-    "Remove2FaMethod",
-    "ChangePasswordMethod",
-    "Check2FaMethod",
-    "ApproveQrLoginMethod",
-    "ChangeProfileMethod",
-    "CreateFolderMethod",
-    "GetFoldersMethod",
-    "UpdateFolderMethod",
-    "DeleteFoldersMethod",
-    "CloseAllSessionsMethod",
-    "LogoutMethod",
-    "SetPresenceMethod",
-    "ChangeProfileSettingsMethod",
-    "GetMembersByIdsMethod",
-    "GetUsersMethod",
-    "SearchByPhoneMethod",
-    "GetSessionsMethod",
-    "AddContactMethod",
-    "RemoveContactMethod",
-    "ImportContactsMethod",
-    "GetChatIdMethod",
-    "CreatePollMethod",
-    "VotePollMethod",
-    "SendCommentMethod",
-    "FetchCommentsMethod",
-    "EditCommentMethod",
     "DeleteCommentMethod",
-    "AddCommentReactionMethod",
-    "SetChannelCommentsMethod",
-    "GetCommentMethod",
-    "GetCommentsMethod",
-    "RemoveCommentReactionMethod",
-    "SubscribeCommentsMethod",
-    "GetCommentsInfoMethod",
+    "DeleteFoldersMethod",
+    "DeleteMessagesMethod",
     "DeleteUserCommentsMethod",
-    "BlockCommentAuthorMethod",
+    "DownloadFileMethod",
+    "EditCommentMethod",
+    "EditMessageMethod",
+    "FetchChatsMethod",
+    "FetchCommentsMethod",
+    "ForwardMessageMethod",
+    "GetCallRoomsMethod",
+    "GetCallsTokenMethod",
+    "GetChatHistoryMethod",
+    "GetChatIdMethod",
+    "GetChatsMethod",
+    "GetCommentMethod",
+    "GetCommentsInfoMethod",
+    "GetCommentsMethod",
+    "GetFoldersMethod",
+    "GetJoinRequestsMethod",
+    "GetMembersByIdsMethod",
+    "GetMessagesMethod",
+    "GetReactionsMethod",
+    "GetSessionsMethod",
+    "GetUsersMethod",
+    "ImportContactsMethod",
+    "InviteUsersToGroupMethod",
+    "JoinChannelMethod",
+    "JoinGroupMethod",
+    "LeaveChannelMethod",
+    "LeaveGroupMethod",
+    "LinkCallToChatMethod",
+    "LogoutMethod",
+    "NextCallSignalingUpdateMethod",
+    "PinMessageMethod",
+    "ReadMessageMethod",
+    "Remove2FaMethod",
+    "RemoveCommentReactionMethod",
+    "RemoveContactMethod",
+    "RemoveReactionMethod",
+    "RemoveUsersFromGroupMethod",
+    "ResolveGroupByLinkMethod",
+    "RevokeInviteLinkMethod",
+    "SearchByPhoneMethod",
+    "SendCallCustomDataMethod",
+    "SendCommentMethod",
+    "SendMessageMethod",
+    "Set2FaMethod",
+    "SetChannelCommentsMethod",
+    "SetPresenceMethod",
+    "StartCallMethod",
+    "SubscribeCommentsMethod",
+    "TransmitCallDataMethod",
+    "UpdateCallDisplayLayoutMethod",
+    "UpdateFolderMethod",
+    "UploadFileMethod",
+    "VotePollMethod",
 ]

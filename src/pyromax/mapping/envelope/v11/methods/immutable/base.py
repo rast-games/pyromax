@@ -1,23 +1,23 @@
 import abc
-from typing import Any, ClassVar, Generic, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, ClassVar, Generic
 
 from typing_extensions import TypeVar
 
-from ......protocol import Envelope, BaseMaxProtocolMethod
-from ....constants import Opcode, Cmd
-from ...constants import VERSION
 from ......exceptions import BaseMapperError
+from ......protocol import BaseMaxProtocolMethod, Envelope
+from ....constants import Cmd, Opcode
+from ...constants import VERSION
 
 if TYPE_CHECKING:
-    from ...Mapper import Mapper
     from .....bases import BaseMapper
+    from ...Mapper import Mapper
 
     MapperType = TypeVar("MapperType", default=Mapper, bound=BaseMapper[Any, Any])
 else:
     MapperType = TypeVar("MapperType")
 
 
-class BaseMethod(abc.ABC, Generic[MapperType], BaseMaxProtocolMethod[Envelope]):
+class BaseMethod(abc.ABC, BaseMaxProtocolMethod[Envelope], Generic[MapperType]):
     # Transport failures do not contain an API response, so breaker recovery
     # cycles are enabled by default and can be disabled for a specific method.
     circuit_breaker_transport_retry_enabled: ClassVar[bool] = True
@@ -43,7 +43,6 @@ class BaseMethod(abc.ABC, Generic[MapperType], BaseMaxProtocolMethod[Envelope]):
         :returns: The envelope populated with the request opcode and payload.
         :rtype: Envelope
         """
-        pass
 
     _mapper: MapperType | None = None
 
@@ -61,7 +60,7 @@ class BaseMethod(abc.ABC, Generic[MapperType], BaseMaxProtocolMethod[Envelope]):
 
     @property
     def is_bound(self) -> bool:
-        return True if self._mapper is not None else False
+        return self._mapper is not None
 
     @property
     def VERSION(self) -> int:
@@ -71,9 +70,9 @@ class BaseMethod(abc.ABC, Generic[MapperType], BaseMaxProtocolMethod[Envelope]):
 
 
 __all__ = [
-    "BaseMethod",
-    "Opcode",
-    "Cmd",
     "VERSION",
+    "BaseMethod",
+    "Cmd",
     "Envelope",
+    "Opcode",
 ]

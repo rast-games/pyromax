@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 
-from .Base import BaseMaxApiMethod
 from ..models.Contact import Contact
+from .Base import BaseMaxApiMethod
 
 
 class GetMembersByIdsMethod(BaseMaxApiMethod[Sequence[Contact]]):
@@ -21,11 +21,8 @@ class GetMembersByIdsMethod(BaseMaxApiMethod[Sequence[Contact]]):
             raise RuntimeError(
                 "GetMembersByIdsMethod method not bound to MaxApi instance"
             )
-        contacts = await self._max_api.mapper.get_members_by_ids(
+        return await self._max_api.mapper.call_method(
+            type(self),
             member_ids=member_ids,
         )
-        # contacts = await self._max_api.mapper.call_method(
-        #     type(self),
-        #     member_id=member_id
-        # )
-        return contacts
+# ruff: noqa: N999

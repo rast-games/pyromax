@@ -1,25 +1,18 @@
 from __future__ import annotations
 
-from collections.abc import Callable
-from typing import Any, TYPE_CHECKING, Generic, Optional, TypeVar, Mapping, cast
-from dataclasses import dataclass
-import logging
 import inspect
-
-
-from ..ObserverPattern import Observer
-from ...utils import inspect_and_form
-from ...filters.magic import MagicFilter
-
-from .UpdateType import ResolvedUpdate, MaxObject
-from ...filters import Filter
-
+import logging
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from typing import Any, Generic, TypeVar, cast
 
 from magic_filter.magic import MagicFilter as OriginalMagicFilter
 
-if TYPE_CHECKING:
-    pass
-
+from ...filters import Filter
+from ...filters.magic import MagicFilter
+from ...utils import inspect_and_form
+from ..ObserverPattern import Observer
+from .UpdateType import MaxObject, ResolvedUpdate
 
 f = TypeVar("f", bound=Filter | Callable[[MaxObject, Mapping[Any, Any]], Any])
 
@@ -27,7 +20,7 @@ f = TypeVar("f", bound=Filter | Callable[[MaxObject, Mapping[Any, Any]], Any])
 @dataclass
 class FilterObject(Generic[f]):
     filter: f
-    magic: Optional[OriginalMagicFilter | MagicFilter] = None
+    magic: OriginalMagicFilter | MagicFilter | None = None
 
     def __post_init__(self) -> None:
         """Post init."""
@@ -196,3 +189,4 @@ class Handler(Observer, Generic[ResolvedUpdate]):
         :rtype: str
         """
         return f"<{self.__class__.__name__} filters={self.filters}> pattern={self.pattern}>>"
+# ruff: noqa: N999

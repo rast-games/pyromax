@@ -1,20 +1,19 @@
 from collections.abc import Sequence
-from typing import cast
 
 from ...methods import (
-    GetMembersByIdsMethod,
-    GetUsersMethod,
-    SearchByPhoneMethod,
-    GetSessionsMethod,
-    GetChatIdMethod,
     AddContactMethod,
-    RemoveContactMethod,
+    GetChatIdMethod,
+    GetMembersByIdsMethod,
+    GetSessionsMethod,
+    GetUsersMethod,
     ImportContactsMethod,
+    RemoveContactMethod,
+    SearchByPhoneMethod,
 )
 from ...models import (
     Contact,
-    Session,
     ContactInfo,
+    Session,
 )
 from .CoreMixinsProtocol import CoreMixinsProtocol
 
@@ -29,12 +28,9 @@ class ContactsMixin(CoreMixinsProtocol):
         :rtype: Sequence[Contact]
         """
 
-        contacts = cast(
-            Sequence[Contact],
-            await self(
-                GetMembersByIdsMethod,
-                member_ids=member_ids,
-            ),
+        contacts = await self(
+            GetMembersByIdsMethod,
+            member_ids=member_ids,
         )
         return contacts
         # return await self.mapper.get_member_by_id(member_id)
@@ -59,12 +55,9 @@ class ContactsMixin(CoreMixinsProtocol):
         :rtype: list[Contact]
         """
 
-        user = cast(
-            list[Contact],
-            await self(
-                GetUsersMethod,
-                user_ids=user_ids,
-            ),
+        user = await self(
+            GetUsersMethod,
+            user_ids=user_ids,
         )
         return user
 
@@ -88,12 +81,9 @@ class ContactsMixin(CoreMixinsProtocol):
         :rtype: Contact
         """
 
-        user = cast(
-            Contact,
-            await self(
-                SearchByPhoneMethod,
-                phone=phone,
-            ),
+        user = await self(
+            SearchByPhoneMethod,
+            phone=phone,
         )
         return user
 
@@ -104,7 +94,7 @@ class ContactsMixin(CoreMixinsProtocol):
         :rtype: list[Session]
         """
 
-        return cast(list[Session], await self(GetSessionsMethod))
+        return await self(GetSessionsMethod)
 
     async def get_chat_id(self, first_user_id: int, second_user_id: int) -> int:
         """Retrieve chat id.
@@ -116,13 +106,10 @@ class ContactsMixin(CoreMixinsProtocol):
         :returns: The resulting int value.
         :rtype: int
         """
-        return cast(
-            int,
-            await self(
-                GetChatIdMethod,
-                first_user_id=first_user_id,
-                second_user_id=second_user_id,
-            ),
+        return await self(
+            GetChatIdMethod,
+            first_user_id=first_user_id,
+            second_user_id=second_user_id,
         )
 
     async def add_contact(self, contact_id: int) -> Contact:
@@ -134,12 +121,9 @@ class ContactsMixin(CoreMixinsProtocol):
         :rtype: Contact
         """
 
-        return cast(
-            Contact,
-            await self(
-                AddContactMethod,
-                contact_id=contact_id,
-            ),
+        return await self(
+            AddContactMethod,
+            contact_id=contact_id,
         )
 
     async def remove_contact(self, contact_id: int) -> None:
@@ -148,12 +132,9 @@ class ContactsMixin(CoreMixinsProtocol):
         :param contact_id: Identifier of the contact.
         :type contact_id: int
         """
-        return cast(
-            None,
-            await self(
-                RemoveContactMethod,
-                contact_id=contact_id,
-            ),
+        return await self(
+            RemoveContactMethod,
+            contact_id=contact_id,
         )
 
     async def import_contacts(self, contacts: list[ContactInfo]) -> list[Contact]:
@@ -165,10 +146,8 @@ class ContactsMixin(CoreMixinsProtocol):
         :rtype: list[Contact]
         """
 
-        return cast(
-            list[Contact],
-            await self(
-                ImportContactsMethod,
-                contacts=contacts,
-            ),
+        return await self(
+            ImportContactsMethod,
+            contacts=contacts,
         )
+# ruff: noqa: N999

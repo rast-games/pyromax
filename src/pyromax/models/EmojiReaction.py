@@ -1,6 +1,8 @@
-from .base import BaseMaxObject
+from typing import Literal
 
-from typing_extensions import TypedDict, Literal
+from typing_extensions import TypedDict
+
+from .base import BaseMaxObject
 
 
 class Counters(TypedDict):
@@ -15,3 +17,4 @@ class EmojiReaction(BaseMaxObject):
     total_count: int | None
     your_reaction: str | None
     status: Literal["ADD", "REMOVE"] = "ADD"
+# ruff: noqa: N999

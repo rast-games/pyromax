@@ -13,3 +13,4 @@ class DeviceType(BaseDeviceType):
 
 
 DeviceTypeLike: TypeAlias = DeviceType | BaseDeviceType
+# ruff: noqa: N999

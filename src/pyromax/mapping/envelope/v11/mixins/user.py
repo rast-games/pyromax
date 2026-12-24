@@ -1,42 +1,41 @@
 import uuid
-from typing import cast, Any
+from typing import Any, cast
 
 from .....models import (
-    PhotoAttachment,
-    Profile,
-    FolderUpdate,
     FolderList,
+    FolderUpdate,
+    PhotoAttachment,
     PrivacySettings,
+    Profile,
 )
-from ..payloads.responses import (
-    ResponseWithUrl,
-    ProfileContainsResponse,
-    CloseAllSessionsResponse,
-    ConfigHashContainsResponse,
-)
+from ..constants import Opcode
 from ..methods.immutable import (
-    CreateCellForProfilePhotoMethod,
     ChangeProfileMethod,
-    CreateFolderMethod,
-    GetFoldersMethod,
-    UpdateFolderMethod,
-    DeleteFoldersMethod,
-    CloseAllSessionsMethod,
-    LogoutMethod,
     ChangeProfileSettingsMethod,
+    CloseAllSessionsMethod,
+    CreateCellForProfilePhotoMethod,
+    CreateFolderMethod,
+    DeleteFoldersMethod,
+    GetFoldersMethod,
+    LogoutMethod,
+    UpdateFolderMethod,
 )
 from ..payloads.models import (
-    PhotoMappingModel,
-    FolderUpdateMappingModel,
     FolderListMappingModel,
+    FolderUpdateMappingModel,
+    PhotoMappingModel,
 )
+from ..payloads.responses import (
+    CloseAllSessionsResponse,
+    ConfigHashContainsResponse,
+    ProfileContainsResponse,
+    ResponseWithUrl,
+)
+from ..translate.FromDTO import reverse_translate_privacy_settings
 from ..translate.ToDTO import (
     translate_models,
     upload_file,
 )
-from ..constants import Opcode
-from ..translate.FromDTO import reverse_translate_privacy_settings
-
 from .MixinProtocol import MixinProtocol
 
 
@@ -305,7 +304,6 @@ class UserMixin(MixinProtocol):
         """
         self._logger.info("logout")
         await self.send(method=LogoutMethod())
-        return None
 
     async def set_presence(self, online: bool) -> None:
         """Set presence.
@@ -334,4 +332,3 @@ class UserMixin(MixinProtocol):
         config_hash = ConfigHashContainsResponse(**response.payload).config_hash
         if config_hash is None:
             raise ValueError("Server not send a config hash")
-        return None

@@ -1,7 +1,5 @@
-from typing import cast
-
-from .Base import BaseMaxApiMethod
 from ..models.EmojiReaction import EmojiReaction
+from .Base import BaseMaxApiMethod
 
 
 class RemoveCommentReactionMethod(BaseMaxApiMethod[EmojiReaction | None]):
@@ -17,12 +15,10 @@ class RemoveCommentReactionMethod(BaseMaxApiMethod[EmojiReaction | None]):
                 "RemoveCommentReaction method not bound to MaxApi instance"
             )
 
-        return cast(
-            EmojiReaction | None,
-            await self._max_api.mapper.call_method(
-                type(self),
-                chat_id=chat_id,
-                post_id=post_id,
-                message_id=message_id,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            chat_id=chat_id,
+            post_id=post_id,
+            message_id=message_id,
         )
+# ruff: noqa: N999

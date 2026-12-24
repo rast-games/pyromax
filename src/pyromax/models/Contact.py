@@ -1,4 +1,5 @@
 from typing import Any
+
 from pydantic import Field
 
 from .base import BaseMaxObject
@@ -59,3 +60,4 @@ class Contact(BaseMaxObject):
             first_user_id=contact_id,
             second_user_id=self.id,
         )
+# ruff: noqa: N999

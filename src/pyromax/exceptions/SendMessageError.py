@@ -11,3 +11,4 @@ class SendMessageFileError(SendMessageError):
 
 class SendMessageNotFoundError(SendMessageError):
     """Raised when the target chat cannot be found."""
+# ruff: noqa: N999

@@ -1,8 +1,21 @@
 from .BaseMaxApiException import BaseMaxApiException
+from .HttpErrors import BaseMaxHttpError
 
 
 class BaseMapperError(BaseMaxApiException):
     """Base class for mapper errors."""
+
+
+class BaseMapperHttpError(BaseMaxHttpError, BaseMapperError):
+    pass
+
+
+class ApiMapperHttpError(BaseMapperHttpError):
+    pass
+
+
+class CallMapperHttpError(ApiMapperHttpError):
+    pass
 
 
 class AuthInputRequired(BaseMapperError):
@@ -96,3 +109,4 @@ class ReactionMapperError(MapperApiError):
 
 class AttachmentUploadError(MapperApiError):
     """Raised when an attachment upload fails."""
+# ruff: noqa: N999

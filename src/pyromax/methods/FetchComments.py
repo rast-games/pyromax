@@ -1,9 +1,8 @@
-from typing import Literal, cast, overload
+from typing import Literal, overload
 
-from .Base import BaseMaxApiMethod
 from ..models.Chat import Chat
 from ..models.Message import Message
-
+from .Base import BaseMaxApiMethod
 
 FetchCommentsResult = (
     list[Message]
@@ -87,16 +86,14 @@ class FetchCommentsMethod(BaseMaxApiMethod[FetchCommentsResult]):
         if not self._max_api:
             raise RuntimeError("FetchComments method not bound to MaxApi instance")
 
-        return cast(
-            FetchCommentsResult,
-            await self._max_api.mapper.call_method(
-                type(self),
-                chat_id=chat_id,
-                post_id=post_id,
-                from_=from_,
-                backward=backward,
-                get_messages=get_messages,
-                forward=forward,
-                get_chat=get_chat,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            chat_id=chat_id,
+            post_id=post_id,
+            from_=from_,
+            backward=backward,
+            get_messages=get_messages,
+            forward=forward,
+            get_chat=get_chat,
         )
+# ruff: noqa: N999

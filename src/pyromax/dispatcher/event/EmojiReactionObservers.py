@@ -1,6 +1,6 @@
-from .StandardMaxEventObserver import StandardMaxEventObserver
 from ...filters import EmojiReactionAddFilter, EmojiReactionRemoveFilter
 from ...models.EmojiReaction import EmojiReaction
+from .StandardMaxEventObserver import StandardMaxEventObserver
 
 
 class EmojiReactionAddObserver(StandardMaxEventObserver[EmojiReaction]):
@@ -33,3 +33,4 @@ class EmojiReactionRemoveObserver(StandardMaxEventObserver[EmojiReaction]):
             await super().is_my_update(update)
             and await emoji_filter(update=update, data={EmojiReaction: update})
         )
+# ruff: noqa: N999

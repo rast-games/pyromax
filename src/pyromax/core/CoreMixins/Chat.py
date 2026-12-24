@@ -1,33 +1,32 @@
 from collections.abc import Iterable
-from typing import cast
 
 from ...methods import (
-    CreateGroupMethod,
-    InviteUsersToGroupMethod,
-    RemoveUsersFromGroupMethod,
-    ChangeGroupSettingsMethod,
+    AddAdminMethod,
+    BlockCommentAuthorMethod,
     ChangeGroupProfileMethod,
-    JoinGroupMethod,
-    JoinChannelMethod,
-    ResolveGroupByLinkMethod,
-    RevokeInviteLinkMethod,
-    GetChatsMethod,
-    LeaveChannelMethod,
-    LeaveGroupMethod,
-    FetchChatsMethod,
-    GetJoinRequestsMethod,
+    ChangeGroupSettingsMethod,
     ConfirmJoinRequestsMethod,
+    CreateGroupMethod,
     DeclineJoinRequestsMethod,
     DeleteChatMethod,
-    AddAdminMethod,
+    FetchChatsMethod,
+    GetChatsMethod,
+    GetJoinRequestsMethod,
+    InviteUsersToGroupMethod,
+    JoinChannelMethod,
+    JoinGroupMethod,
+    LeaveChannelMethod,
+    LeaveGroupMethod,
+    RemoveUsersFromGroupMethod,
+    ResolveGroupByLinkMethod,
+    RevokeInviteLinkMethod,
     SetChannelCommentsMethod,
-    BlockCommentAuthorMethod,
 )
 from ...models import (
-    Message,
+    ChannelPermissions,
     Chat,
     Member,
-    ChannelPermissions,
+    Message,
 )
 from .CoreMixinsProtocol import CoreMixinsProtocol
 
@@ -60,17 +59,14 @@ class ChatMixin(CoreMixinsProtocol):
         :rtype: tuple[Chat, Message] | tuple[None, None]
         """
 
-        return cast(
-            tuple[Chat, Message] | tuple[None, None],
-            await self(
-                CreateGroupMethod,
-                title=title,
-                participant_ids=participant_ids,
-                notify=notify,
-                chat_type=chat_type,
-                event=event,
-                typeof=typeof,
-            ),
+        return await self(
+            CreateGroupMethod,
+            title=title,
+            participant_ids=participant_ids,
+            notify=notify,
+            chat_type=chat_type,
+            event=event,
+            typeof=typeof,
         )
 
     async def invite_users_to_group(
@@ -91,14 +87,11 @@ class ChatMixin(CoreMixinsProtocol):
         :rtype: Chat | None
         """
 
-        return cast(
-            Chat | None,
-            await self(
-                InviteUsersToGroupMethod,
-                chat_id=chat_id,
-                user_ids=user_ids,
-                show_history=show_history,
-            ),
+        return await self(
+            InviteUsersToGroupMethod,
+            chat_id=chat_id,
+            user_ids=user_ids,
+            show_history=show_history,
         )
 
     async def remove_users_from_group(
@@ -119,14 +112,11 @@ class ChatMixin(CoreMixinsProtocol):
         :rtype: Chat | None
         """
 
-        return cast(
-            Chat | None,
-            await self(
-                RemoveUsersFromGroupMethod,
-                chat_id=chat_id,
-                user_ids=user_ids,
-                clean_msg_period=clean_msg_period,
-            ),
+        return await self(
+            RemoveUsersFromGroupMethod,
+            chat_id=chat_id,
+            user_ids=user_ids,
+            clean_msg_period=clean_msg_period,
         )
 
     async def change_group_settings(
@@ -156,17 +146,14 @@ class ChatMixin(CoreMixinsProtocol):
         :rtype: Chat | None
         """
 
-        return cast(
-            Chat | None,
-            await self(
-                ChangeGroupSettingsMethod,
-                chat_id=chat_id,
-                all_can_pin_message=all_can_pin_message,
-                only_owner_can_change_icon_title=only_owner_can_change_icon_title,
-                only_admin_can_add_member=only_admin_can_add_member,
-                only_admin_can_call=only_admin_can_call,
-                members_can_see_private_link=members_can_see_private_link,
-            ),
+        return await self(
+            ChangeGroupSettingsMethod,
+            chat_id=chat_id,
+            all_can_pin_message=all_can_pin_message,
+            only_owner_can_change_icon_title=only_owner_can_change_icon_title,
+            only_admin_can_add_member=only_admin_can_add_member,
+            only_admin_can_call=only_admin_can_call,
+            members_can_see_private_link=members_can_see_private_link,
         )
 
     async def change_group_profile(
@@ -187,14 +174,11 @@ class ChatMixin(CoreMixinsProtocol):
         :rtype: Chat | None
         """
 
-        return cast(
-            Chat | None,
-            await self(
-                ChangeGroupProfileMethod,
-                chat_id=chat_id,
-                name=name,
-                description=description,
-            ),
+        return await self(
+            ChangeGroupProfileMethod,
+            chat_id=chat_id,
+            name=name,
+            description=description,
         )
 
     async def join_group(self, link: str) -> Chat:
@@ -206,10 +190,7 @@ class ChatMixin(CoreMixinsProtocol):
         :rtype: Chat
         """
 
-        return cast(
-            Chat,
-            await self(JoinGroupMethod, link=link),
-        )
+        return await self(JoinGroupMethod, link=link)
 
     async def join_channel(self, link: str) -> Chat:
         """Join channel.
@@ -220,10 +201,7 @@ class ChatMixin(CoreMixinsProtocol):
         :rtype: Chat
         """
 
-        return cast(
-            Chat,
-            await self(JoinChannelMethod, link=link),
-        )
+        return await self(JoinChannelMethod, link=link)
 
     async def resolve_group_by_link(self, link: str) -> Chat | None:
         """Resolve group by link.
@@ -234,10 +212,7 @@ class ChatMixin(CoreMixinsProtocol):
         :rtype: Chat | None
         """
 
-        return cast(
-            Chat | None,
-            await self(ResolveGroupByLinkMethod, link=link),
-        )
+        return await self(ResolveGroupByLinkMethod, link=link)
 
     async def revoke_invite_link(self, chat_id: int) -> Chat:
         """Revoke invite link.
@@ -248,10 +223,7 @@ class ChatMixin(CoreMixinsProtocol):
         :rtype: Chat
         """
 
-        return cast(
-            Chat,
-            await self(RevokeInviteLinkMethod, chat_id=chat_id),
-        )
+        return await self(RevokeInviteLinkMethod, chat_id=chat_id)
 
     async def get_chats(self, chat_ids: Iterable[int]) -> list[Chat]:
         """Retrieve chats.
@@ -262,10 +234,7 @@ class ChatMixin(CoreMixinsProtocol):
         :rtype: list[Chat]
         """
 
-        return cast(
-            list[Chat],
-            await self(GetChatsMethod, chat_ids=chat_ids),
-        )
+        return await self(GetChatsMethod, chat_ids=chat_ids)
 
     async def get_chat(self, chat_id: int) -> Chat:
         """Retrieve chat.
@@ -290,12 +259,9 @@ class ChatMixin(CoreMixinsProtocol):
         :rtype: Message | None
         """
 
-        return cast(
-            Message | None,
-            await self(
-                LeaveGroupMethod,
-                chat_id=chat_id,
-            ),
+        return await self(
+            LeaveGroupMethod,
+            chat_id=chat_id,
         )
 
     async def leave_channel(self, chat_id: int) -> Message | None:
@@ -307,12 +273,9 @@ class ChatMixin(CoreMixinsProtocol):
         :rtype: Message | None
         """
 
-        return cast(
-            Message | None,
-            await self(
-                LeaveChannelMethod,
-                chat_id=chat_id,
-            ),
+        return await self(
+            LeaveChannelMethod,
+            chat_id=chat_id,
         )
 
     async def fetch_chats(self, marker: int | None = None) -> list[Chat]:
@@ -324,10 +287,7 @@ class ChatMixin(CoreMixinsProtocol):
         :rtype: list[Chat]
         """
 
-        return cast(
-            list[Chat],
-            await self(FetchChatsMethod, marker=marker),
-        )
+        return await self(FetchChatsMethod, marker=marker)
 
     async def get_join_requests(self, chat_id: int, count: int = 100) -> list[Member]:
         """Retrieve join requests.
@@ -340,13 +300,10 @@ class ChatMixin(CoreMixinsProtocol):
         :rtype: list[Member]
         """
 
-        return cast(
-            list[Member],
-            await self(
-                GetJoinRequestsMethod,
-                chat_id=chat_id,
-                count=count,
-            ),
+        return await self(
+            GetJoinRequestsMethod,
+            chat_id=chat_id,
+            count=count,
         )
 
     async def confirm_join_requests(
@@ -367,14 +324,11 @@ class ChatMixin(CoreMixinsProtocol):
         :rtype: Chat | None
         """
 
-        return cast(
-            Chat | None,
-            await self(
-                ConfirmJoinRequestsMethod,
-                chat_id=chat_id,
-                user_ids=user_ids,
-                show_history=show_history,
-            ),
+        return await self(
+            ConfirmJoinRequestsMethod,
+            chat_id=chat_id,
+            user_ids=user_ids,
+            show_history=show_history,
         )
 
     async def confirm_join_request(
@@ -415,13 +369,10 @@ class ChatMixin(CoreMixinsProtocol):
         :rtype: Chat | None
         """
 
-        return cast(
-            Chat | None,
-            await self(
-                DeclineJoinRequestsMethod,
-                chat_id=chat_id,
-                user_ids=user_ids,
-            ),
+        return await self(
+            DeclineJoinRequestsMethod,
+            chat_id=chat_id,
+            user_ids=user_ids,
         )
 
     async def decline_join_request(
@@ -458,14 +409,11 @@ class ChatMixin(CoreMixinsProtocol):
         :param for_all: Delete only for the current account.
         :type for_all: bool
         """
-        return cast(
-            None,
-            await self(
-                DeleteChatMethod,
-                chat_id=chat_id,
-                last_event_time=last_event_time,
-                for_all=for_all,
-            ),
+        return await self(
+            DeleteChatMethod,
+            chat_id=chat_id,
+            last_event_time=last_event_time,
+            for_all=for_all,
         )
 
     async def add_admin(
@@ -480,14 +428,11 @@ class ChatMixin(CoreMixinsProtocol):
         :param permissions: Collection of permissions.
         :type permissions: Iterable[ChannelPermissions]
         """
-        return cast(
-            None,
-            await self(
-                AddAdminMethod,
-                chat_id=chat_id,
-                user_id=user_id,
-                permissions=permissions,
-            ),
+        return await self(
+            AddAdminMethod,
+            chat_id=chat_id,
+            user_id=user_id,
+            permissions=permissions,
         )
 
     async def set_channel_comments(self, chat_id: int, enabled: bool) -> None:
@@ -496,13 +441,10 @@ class ChatMixin(CoreMixinsProtocol):
         :param chat_id: Channel identifier.
         :param enabled: Whether comments should be enabled.
         """
-        return cast(
-            None,
-            await self(
-                SetChannelCommentsMethod,
-                chat_id=chat_id,
-                enabled=enabled,
-            ),
+        return await self(
+            SetChannelCommentsMethod,
+            chat_id=chat_id,
+            enabled=enabled,
         )
 
     async def block_comment_author(
@@ -514,14 +456,12 @@ class ChatMixin(CoreMixinsProtocol):
         clean_msg_period: int = 0,
     ) -> bool:
         """Block comment authors and optionally remove their comments."""
-        return cast(
-            bool,
-            await self(
-                BlockCommentAuthorMethod,
-                chat_id=chat_id,
-                post_id=post_id,
-                user_ids=user_ids,
-                message_id=message_id,
-                clean_msg_period=clean_msg_period,
-            ),
+        return await self(
+            BlockCommentAuthorMethod,
+            chat_id=chat_id,
+            post_id=post_id,
+            user_ids=user_ids,
+            message_id=message_id,
+            clean_msg_period=clean_msg_period,
         )
+# ruff: noqa: N999

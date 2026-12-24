@@ -5,7 +5,11 @@ from ..exceptions import SequenceExhaustedError
 
 
 class Correlator:
-    def __init__(self, reset_lim: int | float = 65_535) -> None:
+    def __init__(
+        self,
+        reset_lim: float = 65_535,
+        initial_value: int = 0,
+    ) -> None:
         if reset_lim <= 0:
             raise ValueError("reset_lim must be > 0")
 
@@ -15,7 +19,12 @@ class Correlator:
             if not reset_lim.is_integer() and reset_lim != math.inf:
                 raise ValueError("reset_lim must be an integer or infinity")
 
-        self._counter = 0
+        if isinstance(initial_value, bool) or not isinstance(initial_value, int):
+            raise TypeError("initial_value must be an integer")
+        if initial_value < 0:
+            raise ValueError("initial_value must be >= 0")
+
+        self._counter = initial_value
         self._reset_lim = reset_lim
         self._counter_lock = asyncio.Lock()
 

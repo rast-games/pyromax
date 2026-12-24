@@ -1,23 +1,21 @@
-from typing import Any, ClassVar, Literal
+from typing import Any, ClassVar, Literal, Self
 
-from typing_extensions import Self
-
-from pydantic import Field, AliasPath, model_validator, AliasChoices
+from pydantic import AliasChoices, AliasPath, ConfigDict, Field, model_validator
 
 from .....models import SyncState
-from .shared import CamelCaseModel
 from .models import (
-    ProfileMappingModel,
-    MessageMappingModel,
-    ReactionInfoMappingModel,
-    ContactMappingModel,
-    PasswordConfig,
-    ChatMappingModel,
-    SessionMappingModel,
-    PollStateMappingModel,
     AuthConfigMappingModel,
+    ChatMappingModel,
     CommentsInfoUpdateMappingModel,
+    ContactMappingModel,
+    MessageMappingModel,
+    PasswordConfig,
+    PollStateMappingModel,
+    ProfileMappingModel,
+    ReactionInfoMappingModel,
+    SessionMappingModel,
 )
+from .shared import CamelCaseModel, to_camel_case
 
 
 class UserAgentResponse(CamelCaseModel):
@@ -208,6 +206,55 @@ class TrackStatusResponse(CamelCaseModel):
 
 class TrackLoginResponse(ErrorMessageResponse):
     status: TrackStatusResponse | None = None
+
+
+class GetCallsTokenResponse(CamelCaseModel):
+    token: str
+    token_lifetime_ts: int
+    token_refresh_ts: int
+
+
+class LinkCallToChatResponse(CamelCaseModel):
+    """Envelope response whose currently observed fields are not stable."""
+
+    model_config = ConfigDict(
+        alias_generator=to_camel_case,
+        validate_by_name=True,
+        extra="allow",
+    )
+
+
+class CallAuthAnonymLoginResponse(CamelCaseModel):
+    uid: str
+    session_key: str
+    session_secret_key: str
+    api_server: str
+    external_user_id: str
+
+
+class IceResponse(CamelCaseModel):
+    urls: list[str]
+
+
+class StunResponse(IceResponse):
+    pass
+
+
+class TurnResponse(IceResponse):
+    username: str
+    credential: str
+
+
+class CreateConversationResponse(CamelCaseModel):
+    token: str | None = None
+    endpoint: str
+    wt_endpoint: str | None = None
+    turn_server: TurnResponse
+    stun_server: StunResponse
+    client_type: str | None = None
+    device_idx: int | None = None
+    is_concurrent: bool = False
+    p2p_forbidden: bool = False
 
 
 class MetadataResponse(CamelCaseModel):

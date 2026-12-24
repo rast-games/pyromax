@@ -15,3 +15,4 @@ class CircuitBreakerOpenError(BaseMaxApiException):
 
 
 __all__ = ["CircuitBreakerOpenError"]
+# ruff: noqa: N999

@@ -7,3 +7,4 @@ class FileError(BaseMaxApiException):
 
 class DownloadFileError(FileError):
     """Raised when a file download fails."""
+# ruff: noqa: N999

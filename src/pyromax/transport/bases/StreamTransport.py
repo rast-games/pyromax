@@ -1,7 +1,8 @@
 from abc import abstractmethod
 from typing import Any
 
-from .base import BaseTransport, ENCODING_TYPE
+from .base import ENCODING_TYPE, BaseTransport
+
 
 class StreamTransport(BaseTransport[ENCODING_TYPE]):
     @abstractmethod
@@ -13,7 +14,6 @@ class StreamTransport(BaseTransport[ENCODING_TYPE]):
 
         :raises ConnectTransportError: if connect fails
         """
-        pass
 
     @abstractmethod
     async def close(self) -> None:
@@ -22,7 +22,6 @@ class StreamTransport(BaseTransport[ENCODING_TYPE]):
 
         :raises CloseTransportError: if close fails
         """
-        pass
 
     @abstractmethod
     async def send(self, request: Any) -> None:
@@ -33,7 +32,6 @@ class StreamTransport(BaseTransport[ENCODING_TYPE]):
 
         :raises SendingTransportError: if send fails
         """
-        pass
 
     @abstractmethod
     async def recv(self) -> Any:
@@ -44,8 +42,8 @@ class StreamTransport(BaseTransport[ENCODING_TYPE]):
 
         :raises ReceivingTransportError: if recv fails
         """
-        pass
 
     @property
     @abstractmethod
     def connected(self) -> bool: ...
+# ruff: noqa: N999

@@ -1,31 +1,31 @@
 import asyncio
-from collections.abc import Callable, Awaitable
-from typing import Any, cast
+from collections.abc import Awaitable, Callable
+from typing import Any, TypeVar, cast
 
-from .....protocol.envelope import Envelope
-from .....methods import BaseMaxApiMethod
-from ..methods.immutable import BaseMethod
 from .....exceptions import (
-    MapperApiError,
-    SendingProtocolError,
-    MapperTransportError,
-    MapperConnectError,
+    CloseProtocolError,
     ConnectProtocolError,
+    MapperApiError,
+    MapperCloseError,
+    MapperConnectError,
     MapperNotImplementedMethodError,
+    MapperTransportError,
     MapperTransportNotSupportedForMethodError,
     RequestWasCancelledError,
-    CloseProtocolError,
-    MapperCloseError,
+    SendingProtocolError,
 )
+from .....methods import BaseMaxApiMethod
+from .....protocol.envelope import Envelope
+from ..methods.build_ins import build_method, method_names
+from ..methods.immutable import BaseMethod
 from ..payloads.responses import ErrorMessageResponse
 from ..translate.ErrorTranslate import translate_error_response
-from ..methods.build_ins import build_method, method_names
 from ..translate.high_level_methods_translate import (
     get_registry_for_v11 as get_methods_registry,
 )
-
-
 from .MixinProtocol import MixinProtocol
+
+T_method = TypeVar("T_method")
 
 
 class TransportMixin(MixinProtocol):
@@ -60,7 +60,7 @@ class TransportMixin(MixinProtocol):
             await self.protocol.connect()
             self._protocol_connected.set()
         except ConnectProtocolError as e:
-            self._logger.error("Connect failed", stack_info=True, exc_info=True)
+            self._logger.exception("Connect failed", stack_info=True)
             raise MapperConnectError("Connect failed") from e
         self._logger.debug("Protocol connected")
 
@@ -86,7 +86,7 @@ class TransportMixin(MixinProtocol):
             try:
                 keepalive_task.cancel()
                 await asyncio.wait_for(keepalive_task, timeout=5)
-            except (asyncio.CancelledError, asyncio.TimeoutError):
+            except (TimeoutError, asyncio.CancelledError):
                 self._logger.debug("Keepalive task already cancelled")
             except Exception:
                 self._logger.exception("Keepalive task failed during shutdown")
@@ -124,7 +124,7 @@ class TransportMixin(MixinProtocol):
         method: BaseMethod,
         data: dict[Any, Any] | None = None,
         check_errors: bool = False,
-        timeout: int | float = 30,
+        timeout: float = 30,
     ) -> Envelope:
         """Send request without catching exceptions
 
@@ -162,27 +162,27 @@ class TransportMixin(MixinProtocol):
         except SendingProtocolError as e:
             self._logger.exception(
                 "Send protocol error",
-                exc_info=True,
+
                 stack_info=True,
             )
             raise MapperTransportError("Send failed") from e
         try:
             response = await asyncio.wait_for(response_future, timeout=timeout)
-        except asyncio.TimeoutError as e:
+        except TimeoutError as e:
             raise MapperTransportError("Send timeout") from e
         except RequestWasCancelledError as e:
             self._logger.exception(
-                "Send was cancelled, by EventRouter: %s",
-                e,
+                "Send was cancelled, by EventRouter",
+
                 stack_info=True,
-                exc_info=True,
+
             )
             raise MapperTransportError("Send was cancelled") from e
-        except Exception as e:
-            self._logger.error(
-                "Handled unknown exception, while raw sending=%s",
-                e,
-                exc_info=True,
+        except Exception:
+            self._logger.exception(
+                "Handled unknown exception, while CallsSignaling sending",
+
+
                 stack_info=True,
             )
             raise
@@ -200,9 +200,9 @@ class TransportMixin(MixinProtocol):
         self,
         method: BaseMethod,
         data: dict[Any, Any] | None = None,
-        timeout: int | float = 30,
+        timeout: float = 30,
     ) -> Envelope:
-        """Send raw with running wait.
+        """Send CallsSignaling with running wait.
 
         :param method: BaseMethod instance to process.
         :type method: BaseMethod
@@ -227,7 +227,7 @@ class TransportMixin(MixinProtocol):
         return_exception: bool = False,
         check_errors: bool = False,
         max_retries: int = 3,
-        timeout: int | float = 30,
+        timeout: float = 30,
         wait_auth: bool = True,
     ) -> Envelope:
         """Execute a mapped method and return its response envelope.
@@ -367,7 +367,7 @@ class TransportMixin(MixinProtocol):
         return_exception: bool = False,
         check_errors: bool = False,
         max_retries: int = 3,
-        timeout: int | float = 30,
+        timeout: float = 30,
         wait_auth: bool = True,
     ) -> Envelope:
         """Run one logical send, including its reconnect retries."""
@@ -411,12 +411,12 @@ class TransportMixin(MixinProtocol):
 
             except MapperApiError as e:
                 if check_errors:
-                    raise e
+                    raise
                 self._logger.exception(
-                    f"Caught api exception when sending request: %s"
+                    f"Caught api exception when sending request"
                     f"method: {method.__class__.__name__}",
-                    e,
-                    exc_info=True,
+
+
                     stack_info=True,
                 )
                 if self._lifecycle_manager is None:
@@ -459,10 +459,9 @@ class TransportMixin(MixinProtocol):
                     raise MapperTransportError(
                         "unknown exception was catch while send"
                     ) from e
-        else:
-            raise MapperTransportError(
-                "max retries to send exceeded",
-            )
+        raise MapperTransportError(
+            "max retries to send exceeded",
+        )
 
     async def _call_build_in_method(
         self,
@@ -496,18 +495,18 @@ class TransportMixin(MixinProtocol):
         return get_methods_registry(cast(Mapper, self))
 
     async def call_method(
-        self, method: type[BaseMaxApiMethod[Any]], *args: Any, **kwargs: Any
-    ) -> Any:
+        self, method: type[BaseMaxApiMethod[T_method]], *args: Any, **kwargs: Any
+    ) -> T_method:
         """Call method.
 
-        :param method: type[BaseMaxApiMethod[Any]] instance to process.
-        :type method: type[BaseMaxApiMethod[Any]]
+        :param method: type[BaseMaxApiMethod[T_method]] instance to process.
+        :type method: type[BaseMaxApiMethod[T_method]]
         :param args: Positional arguments forwarded to the wrapped callable.
         :type args: Any
         :param kwargs: Keyword arguments forwarded to the wrapped callable.
         :type kwargs: Any
         :returns: The value returned by the wrapped callable or backend.
-        :rtype: Any
+        :rtype: T_method
         :raises MapperNotImplementedMethodError: If method not supported for this mapper.
         :raises MapperApiError: If try call method on not initialized mapper(without user agent).
         :raises MapperTransportNotSupportedForMethodError: If method not supported for this transport.
@@ -528,7 +527,8 @@ class TransportMixin(MixinProtocol):
                 "Method not supported for this transport"
             )
 
-        return await bounded_method(
+        result: T_method = await bounded_method(
             *args,
             **kwargs,
         )
+        return result

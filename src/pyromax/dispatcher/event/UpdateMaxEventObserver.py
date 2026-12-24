@@ -3,9 +3,9 @@ from __future__ import annotations
 import types
 from typing import TYPE_CHECKING
 
-from .StandardMaxEventObserver import StandardMaxEventObserver
-from .UpdateType import Update, MaxObject
 from ...protocol import Response
+from .StandardMaxEventObserver import StandardMaxEventObserver
+from .UpdateType import MaxObject, Update
 
 if TYPE_CHECKING:
     from ..Router import Router
@@ -40,3 +40,4 @@ class UpdateMaxEventObserver(StandardMaxEventObserver[Response]):
         :rtype: bool
         """
         return isinstance(update, self.really_type_of_update)
+# ruff: noqa: N999

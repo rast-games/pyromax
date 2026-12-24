@@ -1,19 +1,20 @@
 from __future__ import annotations
+
 import asyncio
-from asyncio import Task, Future
+from asyncio import Future, Task
 from collections.abc import Iterable
 from contextlib import suppress
 from typing import (
-    Any,
     TYPE_CHECKING,
-    TypeVar,
+    Any,
     Generic,
     Literal,
+    TypeVar,
     cast,
 )
 
+from ..exceptions import AlreadyCancelledError, RequestWasCancelledError, RoutingError
 from ..utils import Correlator
-from ..exceptions import AlreadyCancelledError, RoutingError, RequestWasCancelledError
 
 if TYPE_CHECKING:
     from ..protocol import Request, Response
@@ -28,9 +29,16 @@ else:
 class EventRouter(Generic[request, response]):
     """Event vs Response"""
 
-    def __init__(self, reset_lim: float | int) -> None:
+    def __init__(
+        self,
+        reset_lim: float,
+        initial_sequence: int = 0,
+    ) -> None:
         """Initialize the event router."""
-        self.correlator = Correlator(reset_lim=reset_lim)
+        self.correlator = Correlator(
+            reset_lim=reset_lim,
+            initial_value=initial_sequence,
+        )
         self.__pending: dict[request, Future[Any]] = {}
         # self.__updates: list[response] = []
         self.__updates: asyncio.Queue[Any] = asyncio.Queue()
@@ -104,6 +112,11 @@ class EventRouter(Generic[request, response]):
         key = self.this_response_is_expecting(resp)
 
         if key is False:
+            # A response which cannot be correlated with an active request is
+            # unsolicited input.  The mapping layer decides whether it is a
+            # supported push, so the protocol/router does not need to know
+            # operation-specific identifiers.
+            await self.add_to_updates(resp)
             return False
 
         awaitable = self.__pending.pop(cast(request, key), None)  # type: ignore[redundant-cast]
@@ -127,7 +140,7 @@ class EventRouter(Generic[request, response]):
         async with self._cancel_lock:
             awaitable = self.__pending.pop(req, None)
             if awaitable is None:
-                return None
+                return
             try:
                 awaitable.cancel()
                 await awaitable

@@ -1,10 +1,9 @@
-from typing import cast, Optional
 
-from .Base import BaseMaxApiMethod
 from ..models.Message import Message
+from .Base import BaseMaxApiMethod
 
 
-class ForwardMessageMethod(BaseMaxApiMethod[Optional[Message]]):
+class ForwardMessageMethod(BaseMaxApiMethod[Message | None]):
     async def __call__(
         self,
         message_id: int | str,
@@ -28,13 +27,11 @@ class ForwardMessageMethod(BaseMaxApiMethod[Optional[Message]]):
         """
         if not self._max_api:
             raise RuntimeError("ForwardMessage method not bound to MaxApi instance")
-        return cast(
-            Message | None,
-            await self._max_api.mapper.call_method(
-                type(self),
-                message_id=message_id,
-                from_chat_id=from_chat_id,
-                to_chat_id=to_chat_id,
-                notify=notify,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            message_id=message_id,
+            from_chat_id=from_chat_id,
+            to_chat_id=to_chat_id,
+            notify=notify,
         )
+# ruff: noqa: N999

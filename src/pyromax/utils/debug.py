@@ -1,6 +1,6 @@
 import asyncio
-from typing import Any
 import sys
+from typing import Any
 
 
 def debug_tasks() -> str:

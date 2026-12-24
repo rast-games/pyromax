@@ -49,3 +49,4 @@ class MappingConstants(metaclass=MappingConstantsMeta):
 
         attrs_str = " ".join(f"{attr}={value}" for attr, value in attrs.items())
         return f"{type(self).__name__}({attrs_str})"
+# ruff: noqa: N999

@@ -1,7 +1,9 @@
 from __future__ import annotations
-from typing import Any, Generic, TYPE_CHECKING
-from typing_extensions import TypeVar
+
 from abc import ABC, abstractmethod
+from typing import TYPE_CHECKING, Any, Generic
+
+from typing_extensions import TypeVar
 
 if TYPE_CHECKING:
     from ..config import ExtraConfig

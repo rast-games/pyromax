@@ -1,10 +1,9 @@
+from collections.abc import Awaitable, Callable
 from typing import Any
-from collections.abc import Callable, Awaitable
 
-
+from ..event import MaxObject, ResolvedUpdate
 from ..middlewares.base import BaseMiddleware
-from ..event import ResolvedUpdate, MaxObject
-from .event_resolvers import EventContext, EVENT_STRUCTURE_RESOLVERS
+from .event_resolvers import EVENT_STRUCTURE_RESOLVERS, EventContext
 
 EVENT_CONTEXT_KEY = "event_context"
 

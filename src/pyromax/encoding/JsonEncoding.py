@@ -1,7 +1,8 @@
 from __future__ import annotations
-import logging
-from typing import Any, cast, TYPE_CHECKING
+
 import json
+import logging
+from typing import TYPE_CHECKING, Any, cast
 
 from .base import BaseEncoding
 from .registry import register_encoding
@@ -35,3 +36,4 @@ class JsonEncoding(
             return cast(dict[Any, Any], json.loads(data))
         else:
             return data
+# ruff: noqa: N999

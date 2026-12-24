@@ -1,23 +1,22 @@
-from typing import cast, Any
-
+from typing import Any
 
 from ...exceptions import MapperApiError
 from ...methods import (
     ChangeProfileMethod,
-    CreateFolderMethod,
-    GetFoldersMethod,
-    UpdateFolderMethod,
-    DeleteFoldersMethod,
+    ChangeProfileSettingsMethod,
     CloseAllSessionsMethod,
+    CreateFolderMethod,
+    DeleteFoldersMethod,
+    GetFoldersMethod,
     LogoutMethod,
     SetPresenceMethod,
-    ChangeProfileSettingsMethod,
+    UpdateFolderMethod,
 )
 from ...models import (
-    Profile,
-    FolderUpdate,
     FolderList,
+    FolderUpdate,
     PrivacySettings,
+    Profile,
 )
 from .CoreMixinsProtocol import CoreMixinsProtocol
 
@@ -50,17 +49,14 @@ class UserMixin(CoreMixinsProtocol):
         :rtype: Profile
         """
 
-        return cast(
-            Profile,
-            await self(
-                ChangeProfileMethod,
-                first_name=first_name,
-                last_name=last_name,
-                description=description,
-                photo=photo,
-                file_name=file_name,
-                photo_token=photo_token,
-            ),
+        return await self(
+            ChangeProfileMethod,
+            first_name=first_name,
+            last_name=last_name,
+            description=description,
+            photo=photo,
+            file_name=file_name,
+            photo_token=photo_token,
         )
 
     async def create_folder(
@@ -84,15 +80,12 @@ class UserMixin(CoreMixinsProtocol):
         :rtype: FolderUpdate
         """
 
-        return cast(
-            FolderUpdate,
-            await self(
-                CreateFolderMethod,
-                title=title,
-                chat_include=chat_include,
-                filters=filters,
-                folder_id=folder_id,
-            ),
+        return await self(
+            CreateFolderMethod,
+            title=title,
+            chat_include=chat_include,
+            filters=filters,
+            folder_id=folder_id,
         )
 
     async def get_folders(self, folder_sync: int = 0) -> FolderList:
@@ -104,12 +97,9 @@ class UserMixin(CoreMixinsProtocol):
         :rtype: FolderList
         """
 
-        return cast(
-            FolderList,
-            await self(
-                GetFoldersMethod,
-                folder_sync=folder_sync,
-            ),
+        return await self(
+            GetFoldersMethod,
+            folder_sync=folder_sync,
         )
 
     async def update_folder(
@@ -136,16 +126,13 @@ class UserMixin(CoreMixinsProtocol):
         :rtype: FolderUpdate
         """
 
-        return cast(
-            FolderUpdate,
-            await self(
-                UpdateFolderMethod,
-                title=title,
-                chat_include=chat_include,
-                filters=filters,
-                folder_id=folder_id,
-                options=options,
-            ),
+        return await self(
+            UpdateFolderMethod,
+            title=title,
+            chat_include=chat_include,
+            filters=filters,
+            folder_id=folder_id,
+            options=options,
         )
 
     async def delete_folders(
@@ -160,12 +147,9 @@ class UserMixin(CoreMixinsProtocol):
         :rtype: FolderUpdate
         """
 
-        return cast(
-            FolderUpdate,
-            await self(
-                DeleteFoldersMethod,
-                folder_ids=folder_ids,
-            ),
+        return await self(
+            DeleteFoldersMethod,
+            folder_ids=folder_ids,
         )
 
     async def delete_folder(self, folder_id: str) -> FolderUpdate:
@@ -184,16 +168,13 @@ class UserMixin(CoreMixinsProtocol):
         :returns: ``True`` if the server accepted the request; otherwise ``False``.
         :rtype: bool
         """
-        return cast(
-            bool,
-            await self(
-                CloseAllSessionsMethod,
-            ),
+        return await self(
+            CloseAllSessionsMethod,
         )
 
     async def logout(self) -> None:
         """Logout."""
-        return cast(None, await self(LogoutMethod))
+        return await self(LogoutMethod)
 
     async def set_presence(self, online: bool) -> None:
         """Set presence.
@@ -201,12 +182,9 @@ class UserMixin(CoreMixinsProtocol):
         :param online: The online value.
         :type online: bool
         """
-        return cast(
-            None,
-            await self(
-                SetPresenceMethod,
-                online=online,
-            ),
+        return await self(
+            SetPresenceMethod,
+            online=online,
         )
 
     async def change_profile_settings(self, privacy_settings: PrivacySettings) -> None:
@@ -220,12 +198,10 @@ class UserMixin(CoreMixinsProtocol):
         """
 
         try:
-            return cast(
-                None,
-                await self(
-                    ChangeProfileSettingsMethod,
-                    privacy_settings=privacy_settings,
-                ),
+            return await self(
+                ChangeProfileSettingsMethod,
+                privacy_settings=privacy_settings,
             )
         except MapperApiError as e:
             raise ValueError("Change profile settings failed") from e
+# ruff: noqa: N999

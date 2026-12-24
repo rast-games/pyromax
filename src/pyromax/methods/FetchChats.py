@@ -1,7 +1,5 @@
-from typing import cast
-
-from .Base import BaseMaxApiMethod
 from ..models.Chat import Chat
+from .Base import BaseMaxApiMethod
 
 
 class FetchChatsMethod(BaseMaxApiMethod[list[Chat]]):
@@ -17,10 +15,8 @@ class FetchChatsMethod(BaseMaxApiMethod[list[Chat]]):
         if not self._max_api:
             raise RuntimeError("FetchChats method not bound to MaxApi instance")
 
-        return cast(
-            list[Chat],
-            await self._max_api.mapper.call_method(
-                type(self),
-                marker=marker,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            marker=marker,
         )
+# ruff: noqa: N999

@@ -8,8 +8,8 @@ from pyromax.mapping.envelope.v11.methods.immutable.chats import (
 )
 from pyromax.mapping.envelope.v11.methods.immutable.messages import (
     AddCommentReactionMethod,
-    DeleteUserCommentsMethod,
     DeleteCommentMethod,
+    DeleteUserCommentsMethod,
     EditCommentMethod,
     FetchCommentsMethod,
     GetCommentsInfoMethod,

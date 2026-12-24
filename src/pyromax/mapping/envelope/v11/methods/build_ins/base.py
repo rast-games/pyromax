@@ -16,17 +16,17 @@ from ......exceptions import (
     MapperTransportError,
     UnsupportedClientVersionMapperError,
 )
+from ......utils import Backoff
+from ...constants import ErrorCode
 from ...payloads.responses import (
-    MetadataResponse,
     ChoiceLoginVariantResponse,
+    MetadataResponse,
     SuccessLoginResponse,
 )
-from ...constants import ErrorCode
-from ......utils import Backoff
 
 if TYPE_CHECKING:
-    from ...Mapper import Mapper
     from ......models import RegistrationConfig
+    from ...Mapper import Mapper
 
 
 class BaseBuildInMappingMethod(ABC):
@@ -43,7 +43,6 @@ class BaseBuildInMappingMethod(ABC):
         :returns: The value returned by the wrapped callable or backend.
         :rtype: Any
         """
-        pass
 
 
 class LoginBuildInMappingMethod(BaseBuildInMappingMethod):
@@ -68,7 +67,6 @@ class LoginBuildInMappingMethod(BaseBuildInMappingMethod):
         :returns: The resulting ChoiceLoginVariantResponse value.
         :rtype: ChoiceLoginVariantResponse
         """
-        pass
 
     @staticmethod
     def _ensure_sms_transport_connected(
@@ -113,7 +111,7 @@ class LoginBuildInMappingMethod(BaseBuildInMappingMethod):
                 raise RuntimeError("Track status is missing in response")
 
             if track_data.status.login_available:
-                return None
+                return
 
             if (
                 track_data.status
@@ -251,7 +249,7 @@ class LoginBuildInMappingMethod(BaseBuildInMappingMethod):
                         match error:
                             case ErrorCode.VERIFY_CODE_WRONG:
                                 if wrong_attempts == 0:
-                                    raise e
+                                    raise
                                 wrong_attempts -= 1
                                 self._ensure_sms_transport_connected(mapper, e)
                                 mapper.log(20, "SMS code wrong, try again...")
@@ -259,17 +257,17 @@ class LoginBuildInMappingMethod(BaseBuildInMappingMethod):
 
                             case ErrorCode.LIMIT_VIOLATED:
                                 mapper.log(20, "SMS code limit reached, over login")
-                                raise e
+                                raise
                             case ErrorCode.AUTH_REQUEST_FORBIDDEN:
                                 mapper.log(
                                     20, "SMS auth request forbidden for this transport"
                                 )
-                                raise e
+                                raise
                             case _:
                                 mapper.log(
                                     20, f"Error while login with SMS code: {error}"
                                 )
-                                raise e
+                                raise
             except UnsupportedClientVersionMapperError:
                 raise
             except MapperApiError as e:
@@ -282,16 +280,15 @@ class LoginBuildInMappingMethod(BaseBuildInMappingMethod):
                         continue
                     case ErrorCode.LIMIT_VIOLATED:
                         mapper.log(20, "SMS limit violate")
-                        raise e
+                        raise
                     case ErrorCode.CODE_ATTEMPT_LIMIT:
                         mapper.log(20, "SMS code limit reached, over login")
-                        raise e
+                        raise
                     case ErrorCode.AUTH_REQUEST_FORBIDDEN:
                         mapper.log(20, "SMS auth request forbidden for this transport")
-                        raise e
+                        raise
                     case _:
                         mapper.log(20, f"Error while login with SMS code: {error}")
                         self._ensure_sms_transport_connected(mapper, e)
                         continue
-        else:
-            raise MapperApiError("SMS auth send code limit reached.")
+        raise MapperApiError("SMS auth send code limit reached.")

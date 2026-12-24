@@ -1,25 +1,25 @@
 from __future__ import annotations
-from typing import Protocol, TYPE_CHECKING, Any, TypeVar
+
 import logging
+from typing import TYPE_CHECKING, Any, Protocol, TypeVar
 
 from ..telemetry import TelemetryManager
 
 if TYPE_CHECKING:
     import asyncio
-    from collections.abc import Coroutine, Callable, Mapping
+    from collections.abc import Callable, Coroutine, Mapping
 
-    from ..methods.immutable import BaseMethod
-    from ..payloads.models import BaseUserAgentMappingModel
-    from .....protocol import EnvelopeProtocol, Envelope
-    from .....core import MaxApi
-    from ..LifecycleManager import LifecycleManager
-    from .....utils import FingerprintGenerator
     from .....config import EnvelopeMapperConfigV11, ExtraConfig
+    from .....core import MaxApi
+    from .....interaction import AuthInteractor
     from .....models import BaseMaxObject
-    from .....utils import CircuitBreaker
     from .....models.Chat import Chat
     from .....models.Contact import Contact
-    from .....interaction import AuthInteractor
+    from .....protocol import Envelope, EnvelopeProtocol
+    from .....utils import CircuitBreaker, FingerprintGenerator
+    from ..LifecycleManager import LifecycleManager
+    from ..methods.immutable import BaseMethod
+    from ..payloads.models import BaseUserAgentMappingModel
 
 
 T = TypeVar("T", bound="BaseMaxObject")
@@ -111,7 +111,7 @@ class MixinProtocol(Protocol):
         return_exception: bool = False,
         check_errors: bool = False,
         max_retries: int = 3,
-        timeout: int | float = 30,
+        timeout: float = 30,
         wait_auth: bool = True,
     ) -> Envelope: ...
 
@@ -120,12 +120,13 @@ class MixinProtocol(Protocol):
         method: BaseMethod,
         data: dict[Any, Any] | None = None,
         check_errors: bool = False,
-        timeout: int | float = 30,
+        timeout: float = 30,
     ) -> Envelope: ...
 
     async def send_raw_with_running_wait(
         self,
         method: BaseMethod,
         data: dict[Any, Any] | None = None,
-        timeout: int | float = 30,
+        timeout: float = 30,
     ) -> Envelope: ...
+# ruff: noqa: N999

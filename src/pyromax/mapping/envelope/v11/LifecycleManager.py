@@ -3,7 +3,7 @@ from __future__ import annotations
 import abc
 import asyncio
 import logging
-from collections.abc import Coroutine, Generator, Callable
+from collections.abc import Callable, Coroutine, Generator
 from contextlib import suppress
 from enum import Enum
 from typing import TYPE_CHECKING, Any
@@ -518,3 +518,4 @@ class LifecycleManager:
                 yield from LifecycleManager._flatten_exception_group(nested_exception)
             return
         yield exception
+# ruff: noqa: N999

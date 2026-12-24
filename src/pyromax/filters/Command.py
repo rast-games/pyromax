@@ -1,11 +1,12 @@
 from __future__ import annotations
+
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field, replace
 from re import Match, Pattern
 from typing import TYPE_CHECKING, Any, cast
 
-from .base import Filter
 from ..models import Message
+from .base import Filter
 
 if TYPE_CHECKING:
     from ..core import MaxApi
@@ -123,7 +124,7 @@ class Command(Filter):
 
         if not isinstance(commands, Iterable):
             msg = "Command filter only supports str, re.Pattern, BotCommand object or their Iterable"
-            raise ValueError(msg)
+            raise ValueError(msg)  # noqa: TRY004 - preserve public exception type
 
         items = []
         for command in (*values, *commands):
@@ -134,7 +135,7 @@ class Command(Filter):
                     "Command filter only supports str, re.Pattern, BotCommand object"
                     " or their Iterable"
                 )
-                raise ValueError(msg)
+                raise ValueError(msg)  # noqa: TRY004 - preserve public exception type
             if ignore_case and isinstance(command, str):
                 command = command.casefold()
             items.append(command)
@@ -227,7 +228,7 @@ class Command(Filter):
         :raises CommandException: If the requested action cannot be completed.
         """
         for allowed_command in cast(Sequence[CommandPatternType], self.commands):
-            # Command can be presented as regexp pattern or raw string
+            # Command can be presented as regexp pattern or CallsSignaling string
             # then need to validate that in different ways
             if isinstance(allowed_command, Pattern):  # Regexp
                 result = allowed_command.match(command.command)
@@ -282,3 +283,4 @@ class CommandStart(Command):
             ignore_case=ignore_case,
             ignore_mention=ignore_mention,
         )
+# ruff: noqa: N999

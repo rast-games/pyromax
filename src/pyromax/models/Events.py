@@ -1,10 +1,10 @@
 from pydantic import ConfigDict
 
+from ..exceptions import UnsupportedClientVersionMapperError
 from .base import BaseMaxObject
 from .Chat import Chat
 from .Message import Message
 from .Presence import Presence
-from ..exceptions import UnsupportedClientVersionMapperError
 
 
 class DisconnectEvent(BaseMaxObject):
@@ -58,3 +58,4 @@ class MessageDeleteEvent(BaseMaxObject):
     chat: Chat | None = None
     message: Message | None = None
     ttl: bool = False
+# ruff: noqa: N999

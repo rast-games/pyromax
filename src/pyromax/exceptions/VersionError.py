@@ -10,3 +10,4 @@ class VersionAlreadyExistsError(ValueError):
 
     def __init__(self, version: str) -> None:
         super().__init__(f"Version {version} already exists in registry")
+# ruff: noqa: N999

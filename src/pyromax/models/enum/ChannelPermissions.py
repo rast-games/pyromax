@@ -11,3 +11,4 @@ class ChannelPermissions(Enum):
     POST_MESSAGE = "post_message"
     EDIT_MESSAGE = "edit_message"
     DELETE_MESSAGE = "delete_message"
+# ruff: noqa: N999

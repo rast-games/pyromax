@@ -1,4 +1,3 @@
-from typing import cast
 from .Base import BaseMaxApiMethod
 
 NoneType = type(None)
@@ -23,12 +22,10 @@ class DeleteChatMethod(BaseMaxApiMethod[NoneType]):
         """
         if not self._max_api:
             raise RuntimeError("DeleteChat method not bound to MaxApi instance")
-        return cast(
-            None,
-            await self._max_api.mapper.call_method(
-                type(self),
-                chat_id=chat_id,
-                last_event_time=last_event_time,
-                for_all=for_all,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            chat_id=chat_id,
+            last_event_time=last_event_time,
+            for_all=for_all,
         )
+# ruff: noqa: N999

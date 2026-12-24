@@ -7,6 +7,7 @@ from ..dispatcher.middlewares.base import BaseMiddleware
 from ..dispatcher.middlewares.event_resolvers import EventContext
 from ..dispatcher.middlewares.user_context import EVENT_CONTEXT_KEY
 from .context import FSMContext
+from .state import RawState
 from .storage.base import (
     DEFAULT_DESTINY,
     BaseEventIsolation,
@@ -14,7 +15,6 @@ from .storage.base import (
     StorageKey,
 )
 from .strategy import FSMStrategy, apply_strategy
-from .state import RawState
 
 
 class FSMContextMiddleware(BaseMiddleware):

@@ -14,14 +14,14 @@ from pyromax.exceptions import (
     MapperApiError,
     MapperTransportError,
 )
-from pyromax.mapping.envelope.v11.mixins.transport import TransportMixin
 from pyromax.mapping.envelope.v11.LifecycleManager import LifecycleManager
-from pyromax.mapping.envelope.v11.mixins.auth import AuthMixin
 from pyromax.mapping.envelope.v11.methods.immutable import (
     EditMessageMethod,
     GetMessagesMethod,
     SendMessageMethod,
 )
+from pyromax.mapping.envelope.v11.mixins.auth import AuthMixin
+from pyromax.mapping.envelope.v11.mixins.transport import TransportMixin
 from pyromax.utils import CircuitBreaker, CircuitBreakerState
 
 

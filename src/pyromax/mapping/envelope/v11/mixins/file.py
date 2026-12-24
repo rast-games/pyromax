@@ -1,26 +1,25 @@
 from __future__ import annotations
+
 from http import HTTPStatus
+from typing import Any, cast
 
 import aiohttp
 
-from typing import Any, cast
-
-from ..methods.immutable import GetUrlToUploadFileMethod
-from ..payloads.responses import ResponseWithUrl
-from ..payloads.models import BaseFileMappingModel
+from .....exceptions import DownloadFileError
 from .....models import BaseFileAttachment
+from .....protocol import BaseMaxProtocol
+from ....bases import BaseMapper
+from ..methods.immutable import GetUrlToUploadFileMethod
+from ..payloads.models import BaseFileMappingModel
+from ..payloads.responses import ResponseWithUrl
 from ..translate.ToDTO import (
-    FILE_OPCODES,
     FALLBACK_FILE_OPCODE,
-    UPLOADER_TYPES,
+    FILE_OPCODES,
     UPLOAD_TYPES,
+    UPLOADER_TYPES,
     get_file_url,
     upload_file,
 )
-from ....bases import BaseMapper
-from .....protocol import BaseMaxProtocol
-from .....exceptions import DownloadFileError
-
 from .MixinProtocol import MixinProtocol
 
 
@@ -169,13 +168,15 @@ class FileMixin(MixinProtocol):
             cookies = {"tstc": "p"}
         else:
             cookies = cookies_to_download
-        async with aiohttp.ClientSession(headers=headers, cookies=cookies) as session:
-            async with session.get(url=url) as response:
-                if response.status != HTTPStatus.OK:
-                    self._logger.warning("Download failed for file")
-                    raise DownloadFileError("Download failed for file")
-                chunks = []
-                async for chunk in response.content.iter_chunked(8192):
-                    chunks.append(chunk)
-                return b"".join(chunks), dict(response.headers)
+        async with (
+            aiohttp.ClientSession(headers=headers, cookies=cookies) as session,
+            session.get(url=url) as response,
+        ):
+            if response.status != HTTPStatus.OK:
+                self._logger.warning("Download failed for file")
+                raise DownloadFileError("Download failed for file")
+            chunks = []
+            async for chunk in response.content.iter_chunked(8192):
+                chunks.append(chunk)
+            return b"".join(chunks), dict(response.headers)
         return None, None

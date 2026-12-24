@@ -1,8 +1,7 @@
 from typing import Any
 
-
-from .Base import BaseMaxApiMethod
 from ..models import BaseFileAttachment
+from .Base import BaseMaxApiMethod
 
 
 class UploadFileMethod(BaseMaxApiMethod[list[BaseFileAttachment | Any]]):
@@ -30,17 +29,10 @@ class UploadFileMethod(BaseMaxApiMethod[list[BaseFileAttachment | Any]]):
         if not self._max_api:
             raise RuntimeError("UploadFile method not bound to MaxApi instance")
 
-        return await self._max_api.mapper.upload_file(
-            data,
-            typeof,
-            # *args,
+        return await self._max_api.mapper.call_method(
+            type(self),
+            data=data,
+            typeof=typeof,
             **kwargs,
         )
-
-        # return await self._max_api.mapper.call_method(
-        #     type(self),
-        #     data,
-        #     typeof,
-        #     # *args,
-        #     **kwargs
-        # )
+# ruff: noqa: N999

@@ -3,9 +3,8 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-import pyromax.methods as methods
+from pyromax import methods
 from pyromax.methods import BaseMaxApiMethod
-
 from tests.helpers.fakes import FakeApi
 
 
@@ -13,21 +12,28 @@ def required_arguments(method_type: type[BaseMaxApiMethod[Any]]) -> dict[str, An
     """Build harmless values for required public method arguments."""
     values: dict[str, Any] = {
         "answer_ids": [],
+        "auth_calls_token": "calls-token",
         "chat_id": 1,
         "chat_ids": [1],
         "chat_include": [],
+        "call": object(),
         "clean_msg_period": 0,
         "contact_id": 1,
         "contacts": [],
+        "conversation_id": "conversation",
         "data": b"",
+        "device_id": "device",
         "enabled": True,
+        "external_ids": [],
         "file": object(),
         "first_name": "name",
         "first_user_id": 1,
         "folder_id": "folder",
         "folder_ids": ["folder"],
         "from_chat_id": 1,
+        "is_video": False,
         "link": "link",
+        "layouts": {},
         "mark": 1,
         "member_ids": [],
         "message_id": 1,
@@ -35,10 +41,12 @@ def required_arguments(method_type: type[BaseMaxApiMethod[Any]]) -> dict[str, An
         "name": "name",
         "online": True,
         "participant_ids": [],
+        "participant_id": 1,
         "password": "password",
         "password_new": "new",
         "password_old": "old",
         "permissions": [],
+        "media_settings": object(),
         "phone": "+79990000000",
         "poll": object(),
         "poll_id": 1,
@@ -49,6 +57,7 @@ def required_arguments(method_type: type[BaseMaxApiMethod[Any]]) -> dict[str, An
         "reaction_id": "heart",
         "reaction": "heart",
         "second_user_id": 2,
+        "session_key": "session-key",
         "title": "title",
         "to_chat_id": 2,
         "typeof": object,
@@ -118,7 +127,7 @@ class AllMethodsTest(unittest.IsolatedAsyncioTestCase):
 
                 self.assertEqual(result, [])
                 self.assertEqual(
-                    len(api.mapper.calls) + len(api.mapper.direct_calls),
+                    len(api.mapper.calls),
                     1,
                     f"{method_type.__name__} must delegate exactly once",
                 )

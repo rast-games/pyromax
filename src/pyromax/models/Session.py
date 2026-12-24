@@ -7,7 +7,6 @@ from pydantic import Field, model_validator
 from .base import BaseMaxObject
 from .enum import DeviceTypeLike
 
-
 DEFAULT_CONFIG_HASH = (
     "00000000-0000000000000000-00000000-"
     "0000000000000000-0000000000000000-0-"
@@ -47,11 +46,11 @@ class SessionInfo(BaseMaxObject):
     @model_validator(mode="before")
     @classmethod
     def validate_sync(cls, data: Any) -> Any:
-        if isinstance(data, dict):
-            if "sync" in data:
-                sync = data["sync"]
-                if isinstance(sync, str):
-                    data["sync"] = json.loads(sync)
+        if isinstance(data, dict) and "sync" in data:
+
+            sync = data["sync"]
+            if isinstance(sync, str):
+                data["sync"] = json.loads(sync)
         return data
 
 @dataclass(frozen=True)
@@ -110,3 +109,4 @@ class Session(BaseMaxObject):
     options: dict[str, Any] | list[Any] | None = None
     time: int | None = None
     info: str | None = None
+# ruff: noqa: N999

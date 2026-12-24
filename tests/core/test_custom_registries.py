@@ -1,8 +1,9 @@
 from copy import deepcopy
 
+import pytest
+
 import pyromax.config as config_module
 import pyromax.transport.registry as transport_registry_module
-import pytest
 from pyromax.config import (
     CONFIG_SETS,
     BaseEncodingConfig,
@@ -76,7 +77,6 @@ class MemorySessionStorage(BaseSessionStorage):
 
     async def load_session(self, _session_key):
         self.load_calls += 1
-        return None
 
     async def update_session(self, _session_key, _session_info) -> None:
         pass

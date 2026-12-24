@@ -7,3 +7,4 @@ class DataDict(dict[Any, Any]):
 
 class MapperUpdateTranslator:
     """Just helper class for mapper translate update"""
+# ruff: noqa: N999

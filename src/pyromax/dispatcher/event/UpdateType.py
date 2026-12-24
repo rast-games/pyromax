@@ -1,4 +1,4 @@
-from typing import TypeVar, TYPE_CHECKING, TypeAlias
+from typing import TYPE_CHECKING, TypeAlias, TypeVar
 
 if TYPE_CHECKING:
     from ...models import BaseMaxObject
@@ -28,3 +28,4 @@ MaxObject: TypeAlias = "BaseMaxObject | Response"
 Update = TypeVar("Update", bound="Response")
 
 ResolvedUpdate = TypeVar("ResolvedUpdate", bound=MaxObject)
+# ruff: noqa: N999

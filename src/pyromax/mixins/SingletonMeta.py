@@ -18,3 +18,4 @@ class SingletonMeta(type):
             SingletonMeta._instances[cls] = super().__call__(*args, **kwargs)
 
         return SingletonMeta._instances[cls]
+# ruff: noqa: N999

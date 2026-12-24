@@ -1,6 +1,6 @@
 from __future__ import annotations
-from abc import ABC, abstractmethod
 
+from abc import ABC, abstractmethod
 from typing import Any
 
 # if TYPE_CHECKING:
@@ -57,3 +57,4 @@ class Subject(ABC):
         :rtype: bool
         """
         ...
+# ruff: noqa: N999

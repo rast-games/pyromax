@@ -6,14 +6,14 @@ from copy import copy
 from dataclasses import dataclass, field
 from typing import Any, overload
 
+from ...exceptions import DataNotDictLikeError
+from ..state import State
 from .base import (
     BaseEventIsolation,
     BaseStorage,
     StateType,
     StorageKey,
 )
-from ..state import State
-from ...exceptions import DataNotDictLikeError
 
 
 @dataclass
@@ -43,7 +43,6 @@ class MemoryStorage(BaseStorage):
     async def close(self) -> None:
         """Close.
         """
-        pass
 
     async def set_state(self, key: StorageKey, state: StateType = None) -> None:
         """Set state.
@@ -100,7 +99,6 @@ class MemoryStorage(BaseStorage):
         :returns: The resulting Any | None value.
         :rtype: Any | None
         """
-        ...
 
     @overload
     async def get_value(
@@ -117,7 +115,6 @@ class MemoryStorage(BaseStorage):
         :returns: The value returned by the wrapped callable or backend.
         :rtype: Any
         """
-        ...
 
     async def get_value(
         self,
@@ -155,7 +152,6 @@ class DisabledEventIsolation(BaseEventIsolation):
     async def close(self) -> None:
         """Close.
         """
-        pass
 
 
 class SimpleEventIsolation(BaseEventIsolation):

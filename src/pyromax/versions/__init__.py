@@ -1,5 +1,5 @@
-from ..models.ApkBuildFingerprint import ApkBuildFingerprint
 from ..exceptions import VersionAlreadyExistsError, VersionNotFoundError
+from ..models.ApkBuildFingerprint import ApkBuildFingerprint
 from .catalog import VersionApi, VersionCatalog
 
 __all__ = [

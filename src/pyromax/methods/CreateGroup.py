@@ -1,12 +1,11 @@
-from typing import Union, cast
 
-from .Base import BaseMaxApiMethod
 from ..models.Chat import Chat
 from ..models.Message import Message
+from .Base import BaseMaxApiMethod
 
 
 class CreateGroupMethod(
-    BaseMaxApiMethod[Union[tuple[Chat, Message], tuple[None, None]]]
+    BaseMaxApiMethod[tuple[Chat, Message] | tuple[None, None]]
 ):
     async def __call__(
         self,
@@ -38,15 +37,13 @@ class CreateGroupMethod(
         if not self._max_api:
             raise RuntimeError("CreateGroup method not bound to MaxApi instance")
 
-        return cast(
-            tuple[Chat, Message] | tuple[None, None],
-            await self._max_api.mapper.call_method(
-                type(self),
-                title=title,
-                participant_ids=participant_ids,
-                notify=notify,
-                chat_type=chat_type,
-                event=event,
-                typeof=typeof,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            title=title,
+            participant_ids=participant_ids,
+            notify=notify,
+            chat_type=chat_type,
+            event=event,
+            typeof=typeof,
         )
+# ruff: noqa: N999

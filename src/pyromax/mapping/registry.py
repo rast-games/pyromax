@@ -5,7 +5,7 @@ from typing import Any
 
 from .bases.BaseMapper import BaseMapper
 
-MAPPERS = {}
+MAPPERS: dict[str, type[BaseMapper[Any, Any]]] = {}
 
 
 def register_mapper(
@@ -18,7 +18,7 @@ def register_mapper(
     :returns: The resulting Callable[[type[BaseMapper[Any, Any]]], type[BaseMapper[Any, Any]]] value.
     :rtype: Callable[[type[BaseMapper[Any, Any]]], type[BaseMapper[Any, Any]]]
     """
-    global MAPPERS
+
 
     def wrapper(cls: type[BaseMapper[Any, Any]]) -> type[BaseMapper[Any, Any]]:
         """Wrapper.

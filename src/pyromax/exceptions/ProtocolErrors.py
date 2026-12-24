@@ -23,3 +23,4 @@ class ConnectProtocolError(BaseProtocolError):
 
 class CloseProtocolError(BaseProtocolError):
     pass
+# ruff: noqa: N999

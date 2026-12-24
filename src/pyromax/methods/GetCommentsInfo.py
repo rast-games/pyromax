@@ -1,7 +1,5 @@
-from typing import cast
-
-from .Base import BaseMaxApiMethod
 from ..models import CommentsInfoUpdate
+from .Base import BaseMaxApiMethod
 
 
 class GetCommentsInfoMethod(BaseMaxApiMethod[list[CommentsInfoUpdate]]):
@@ -14,11 +12,9 @@ class GetCommentsInfoMethod(BaseMaxApiMethod[list[CommentsInfoUpdate]]):
         if not self._max_api:
             raise RuntimeError("GetCommentsInfo method not bound to MaxApi instance")
 
-        return cast(
-            list[CommentsInfoUpdate],
-            await self._max_api.mapper.call_method(
-                type(self),
-                chat_id=chat_id,
-                post_ids=post_ids,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            chat_id=chat_id,
+            post_ids=post_ids,
         )
+# ruff: noqa: N999

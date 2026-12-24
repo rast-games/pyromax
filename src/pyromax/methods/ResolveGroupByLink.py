@@ -1,10 +1,9 @@
-from typing import Union, cast
 
-from .Base import BaseMaxApiMethod
 from ..models.Chat import Chat
+from .Base import BaseMaxApiMethod
 
 
-class ResolveGroupByLinkMethod(BaseMaxApiMethod[Union[Chat, None]]):
+class ResolveGroupByLinkMethod(BaseMaxApiMethod[Chat | None]):
     async def __call__(self, link: str) -> Chat | None:
         """Execute the resolve group by link MAX API method.
 
@@ -17,10 +16,8 @@ class ResolveGroupByLinkMethod(BaseMaxApiMethod[Union[Chat, None]]):
         if not self._max_api:
             raise RuntimeError("ResolveGroupByLink method not bound to MaxApi instance")
 
-        return cast(
-            Chat | None,
-            await self._max_api.mapper.call_method(
-                type(self),
-                link=link,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            link=link,
         )
+# ruff: noqa: N999

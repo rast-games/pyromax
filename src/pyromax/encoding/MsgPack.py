@@ -117,10 +117,10 @@ class MsgPackDictEncoding(DictAndBytesEncoding):
                     raise ValueError("Uncompressed return None")
                 payload_uncompressed = decompressed
 
-            except ValueError as e:
-                raise e
-            except Exception as e:
-                logging.error(f"uncompressed error: {e}")
+            except ValueError:
+                raise
+            except Exception as e:  # noqa: BLE001 - handle backend exceptions at the API boundary
+                logging.getLogger(__name__).error(f"uncompressed error: {e}")
                 raise ValueError(f"uncompressed error: {e}")
         else:
             payload_uncompressed = payload_raw
@@ -133,8 +133,8 @@ class MsgPackDictEncoding(DictAndBytesEncoding):
                     strict_map_key=False,
                     ext_hook=_decode_msgpack_ext,
                 )
-            except Exception as e:
-                logging.error(f"unpack error: {e}")
+            except Exception as e:  # noqa: BLE001 - handle backend exceptions at the API boundary
+                logging.getLogger(__name__).error(f"unpack error: {e}")
                 raise ValueError(f"unpack error: {e}")
         else:
             decoded_payload = {}
@@ -356,3 +356,4 @@ class MsgPackDictEncoding(DictAndBytesEncoding):
     #     packet = self._create_packet(
     #         seq, opcode, cmd, ver, payload=request.get("payload")
     #     )
+# ruff: noqa: N999

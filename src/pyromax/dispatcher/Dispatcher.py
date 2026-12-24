@@ -3,29 +3,27 @@ from __future__ import annotations
 import asyncio
 import logging
 from collections.abc import Awaitable, Callable
-from typing import Any, TYPE_CHECKING, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 
-from .Router import Router
-from .RawUpdateMode import RawUpdateMode, UpdateTranslationFailure
-from .event import (
-    UpdateMaxEventObserver,
-    UNHANDLED,
-    Update,
-    UNKNOWN_UPDATE,
-    skip,
-    MaxObject,
-    ResolvedUpdate,
-)
-from ..protocol import ErrorResponse
-from ..fsm.storage.memory import MemoryStorage, DisabledEventIsolation
 from ..fsm.middleware import FSMContextMiddleware
 from ..fsm.storage.base import BaseEventIsolation, BaseStorage
+from ..fsm.storage.memory import DisabledEventIsolation, MemoryStorage
 from ..fsm.strategy import FSMStrategy
-
-
 from ..models import DataDict, DisconnectEvent, UnsupportedClientVersionEvent
+from ..protocol import ErrorResponse
+from .event import (
+    UNHANDLED,
+    UNKNOWN_UPDATE,
+    MaxObject,
+    ResolvedUpdate,
+    Update,
+    UpdateMaxEventObserver,
+    skip,
+)
 from .middlewares.error import ErrorsMiddleware
 from .middlewares.user_context import UserContextMiddleware
+from .RawUpdateMode import RawUpdateMode, UpdateTranslationFailure
+from .Router import Router
 
 if TYPE_CHECKING:
     from ..core.client import MaxApi
@@ -314,3 +312,4 @@ class Dispatcher(Router):
             await asyncio.gather(*tasks, return_exceptions=True)
             await self.fsm.close()
             await max_api.stop()
+# ruff: noqa: N999

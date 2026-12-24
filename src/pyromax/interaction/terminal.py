@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import getpass
+import logging
 import sys
 
 import qrcode
@@ -15,10 +16,14 @@ class TerminalAuthInteractor(AuthInteractor):
 
     def __init__(self, callbacks: AuthCallbacks | None = None) -> None:
         self.callbacks = callbacks or AuthCallbacks()
+        self._logger = logging.getLogger("TerminalAuthInteractor")
 
     @property
     def can_prompt(self) -> bool:
-        return sys.stdin is not None and sys.stdin.isatty()
+        can_prompt = sys.stdin is not None and sys.stdin.isatty()
+        if not can_prompt:
+            self._logger.warning("Terminal interactor can't prompt")
+        return can_prompt
 
     async def show_qr(self, url: str) -> None:
         if self.callbacks.qr_url is not None:

@@ -1,7 +1,5 @@
-from typing import cast
-
-from .Base import BaseMaxApiMethod
 from ..models.Chat import Chat
+from .Base import BaseMaxApiMethod
 
 
 class JoinGroupMethod(BaseMaxApiMethod[Chat]):
@@ -17,10 +15,7 @@ class JoinGroupMethod(BaseMaxApiMethod[Chat]):
         if not self._max_api:
             raise RuntimeError("JoinGroup method not bound to MaxApi instance")
 
-        return cast(
-            Chat,
-            await self._max_api.mapper.call_method(type(self), link=link),
-        )
+        return await self._max_api.mapper.call_method(type(self), link=link)
 
 
 class JoinChannelMethod(BaseMaxApiMethod[Chat]):
@@ -36,7 +31,5 @@ class JoinChannelMethod(BaseMaxApiMethod[Chat]):
         if not self._max_api:
             raise RuntimeError("JoinChannel method not bound to MaxApi instance")
 
-        return cast(
-            Chat,
-            await self._max_api.mapper.call_method(type(self), link=link),
-        )
+        return await self._max_api.mapper.call_method(type(self), link=link)
+# ruff: noqa: N999

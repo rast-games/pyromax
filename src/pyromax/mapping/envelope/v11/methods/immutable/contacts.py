@@ -1,15 +1,14 @@
 from typing import cast
 
-from .base import BaseMethod, Envelope, Cmd, Opcode
-
-from ...payloads.requests import (
-    GetContactRequest,
-    SearchByPhoneRequest,
-    ContactActionRequest,
-    ImportContactsRequest,
-    ContactRequest,
-)
 from ......models import ContactInfo
+from ...payloads.requests import (
+    ContactActionRequest,
+    ContactRequest,
+    GetContactRequest,
+    ImportContactsRequest,
+    SearchByPhoneRequest,
+)
+from .base import BaseMethod, Cmd, Envelope, Opcode
 
 
 class GetGeneralInfoAboutMemberMethod(BaseMethod):
@@ -121,9 +120,9 @@ class ImportContactsMethod(BaseMethod):
 
 
 __all__ = [
-    "GetGeneralInfoAboutMemberMethod",
-    "SearchByPhoneMethod",
-    "GetSessionsMethod",
     "ContactActionMethod",
+    "GetGeneralInfoAboutMemberMethod",
+    "GetSessionsMethod",
     "ImportContactsMethod",
+    "SearchByPhoneMethod",
 ]

@@ -1,57 +1,61 @@
 from __future__ import annotations
+
 import asyncio
 import logging
 import secrets
 import uuid
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import suppress
 from typing import (
     TYPE_CHECKING,
-    AsyncGenerator,
+    Any,
+    TypeVar,
+    cast,
 )
-from collections.abc import Callable, Awaitable
-from typing import Any, cast
 
 from ..config import (
-    ExtraConfig,
     BaseEnvelopeMappingUserAgentConfigV11,
+    ExtraConfig,
 )
 from ..mixins import AsyncInitializerMixin
-from ..utils import hide_func_call
 from ..session import AioSqLiteSessionStorage
+from ..utils import hide_func_call
 
 if TYPE_CHECKING:
-    from ..interaction import AuthCallbacks, AuthInteractor
+    from ..auth import AuthMiddlewareManager
     from ..dispatcher.Dispatcher import Dispatcher as MaxDispatcher
     from ..dispatcher.event import MaxObject
-    from ..protocol import Response, BaseMaxProtocol
-    from ..transport import BaseTransport
     from ..encoding import BaseEncoding
+    from ..interaction import AuthCallbacks, AuthInteractor
     from ..mapping import BaseMapper
-    from ..session import BaseSessionStorage
     from ..methods import BaseMaxApiMethod
     from ..models import (
         Chat,
-        DisconnectEvent,
-        UnsupportedClientVersionEvent,
-        Profile,
-        Name,
         Contact,
-        RegistrationConfig,
         DeviceTypeLike,
+        DisconnectEvent,
+        Name,
+        Profile,
+        RegistrationConfig,
         SessionInfo,
         SessionKey,
+        UnsupportedClientVersionEvent,
     )
     from ..models.enum.Registrys import BaseRegistry
-    from ..auth import AuthMiddlewareManager
+    from ..protocol import BaseMaxProtocol, Response
+    from ..session import BaseSessionStorage
+    from ..transport import BaseTransport
 
-from .context import from_registry
-from .CoreMixins import FullMixin, AsyncConstructorProtocolMeta
 from ..exceptions import (
-    MapperTransportError,
-    BaseMaxApiMethodError,
     BaseMapperError,
+    BaseMaxApiMethodError,
     MapperApiError,
+    MapperTransportError,
 )
+from .context import from_registry
+from .CoreMixins import AsyncConstructorProtocolMeta, FullMixin
+
+T_method = TypeVar("T_method")
 
 
 class MaxApi(AsyncInitializerMixin, FullMixin, metaclass=AsyncConstructorProtocolMeta):
@@ -591,10 +595,10 @@ class MaxApi(AsyncInitializerMixin, FullMixin, metaclass=AsyncConstructorProtoco
         for listener in tuple(self._disconnect_listeners):
             try:
                 await listener(event, self)
-            except Exception as error:
+            except Exception:
                 self._logger.exception(
-                    "Error in disconnect listener: %s",
-                    error,
+                    "Error in disconnect listener",
+
                 )
 
     async def _emit_unsupported_version(
@@ -605,10 +609,10 @@ class MaxApi(AsyncInitializerMixin, FullMixin, metaclass=AsyncConstructorProtoco
         for listener in tuple(self._unsupported_version_listeners):
             try:
                 await listener(event, self)
-            except Exception as error:
+            except Exception:
                 self._logger.exception(
-                    "Error in unsupported-version listener: %s",
-                    error,
+                    "Error in unsupported-version listener",
+
                 )
 
     @property
@@ -640,7 +644,7 @@ class MaxApi(AsyncInitializerMixin, FullMixin, metaclass=AsyncConstructorProtoco
                     await asyncio.wait_for(
                         mapper.stop(), timeout=self._SHUTDOWN_STEP_TIMEOUT
                     )
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     if self._logger is not None:
                         self._logger.warning("Mapper shutdown timed out")
             else:
@@ -651,7 +655,7 @@ class MaxApi(AsyncInitializerMixin, FullMixin, metaclass=AsyncConstructorProtoco
                         await asyncio.wait_for(
                             protocol.close(), timeout=self._SHUTDOWN_STEP_TIMEOUT
                         )
-                    except asyncio.TimeoutError:
+                    except TimeoutError:
                         if self._logger is not None:
                             self._logger.warning("Protocol shutdown timed out")
                 elif transport is not None:
@@ -659,7 +663,7 @@ class MaxApi(AsyncInitializerMixin, FullMixin, metaclass=AsyncConstructorProtoco
                         await asyncio.wait_for(
                             transport.close(), timeout=self._SHUTDOWN_STEP_TIMEOUT
                         )
-                    except asyncio.TimeoutError:
+                    except TimeoutError:
                         if self._logger is not None:
                             self._logger.warning("Transport shutdown timed out")
 
@@ -670,7 +674,7 @@ class MaxApi(AsyncInitializerMixin, FullMixin, metaclass=AsyncConstructorProtoco
                         self._session_updates_queue.join(),
                         timeout=self._SHUTDOWN_STEP_TIMEOUT,
                     )
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     if self._logger is not None:
                         self._logger.warning("Session updates drain timed out")
         finally:
@@ -688,7 +692,7 @@ class MaxApi(AsyncInitializerMixin, FullMixin, metaclass=AsyncConstructorProtoco
                         session_storage.close(),
                         timeout=self._SHUTDOWN_STEP_TIMEOUT,
                     )
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     if self._logger is not None:
                         self._logger.warning("Session storage shutdown timed out")
 
@@ -907,18 +911,21 @@ class MaxApi(AsyncInitializerMixin, FullMixin, metaclass=AsyncConstructorProtoco
         self._session_updates_queue.put_nowait((session_key, update))
 
     async def __call__(
-        self, class_of_method: type[BaseMaxApiMethod[Any]], *args: Any, **kwargs: Any
-    ) -> Any:
+        self,
+        class_of_method: type[BaseMaxApiMethod[T_method]],
+        *args: Any,
+        **kwargs: Any,
+    ) -> T_method:
         """Invoke the max api.
 
         :param class_of_method: MAX API method class to instantiate and execute.
-        :type class_of_method: type[BaseMaxApiMethod[Any]]
+        :type class_of_method: type[BaseMaxApiMethod[T_method]]
         :param args: Positional arguments forwarded to the wrapped callable.
         :type args: Any
         :param kwargs: Keyword arguments forwarded to the wrapped callable.
         :type kwargs: Any
         :returns: The value returned by the wrapped callable or backend.
-        :rtype: Any
+        :rtype: T_method
         :raises RuntimeError: If try a call method without connect state, because logger has not been initialized.
         """
         if self._logger is None:

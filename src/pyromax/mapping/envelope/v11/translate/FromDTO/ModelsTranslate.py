@@ -1,33 +1,33 @@
-from typing import cast, Literal
-from functools import reduce
 import operator
+from functools import reduce
+from typing import Literal, cast
 
+from ......models import (
+    ChannelPermissions,
+    Message,
+    Poll,
+    PollAnswer,
+    PollFlags,
+    PollResult,
+    PollState,
+    PollVote,
+    PrivacyAccess,
+    PrivacySettings,
+    TwoFactorAction,
+)
 from ...payloads.models import (
+    ChannelPermissionsMappingModel,
     MessageLinkMappingModel,
     MessageMappingModel,
-    ChannelPermissionsMappingModel,
-    TwoFactorActionMappingModel,
     PollMappingModel,
-    PollStateMappingModel,
     PollResultMappingModel,
+    PollStateMappingModel,
     PollVoteMappingModel,
     PrivacyAccessMappingModel,
     PrivacySettingsMappingModel,
+    TwoFactorActionMappingModel,
 )
 from ...payloads.shared import PollAnswerMappingModel, PollFlagsMappingModel
-from ......models import (
-    Message,
-    ChannelPermissions,
-    TwoFactorAction,
-    PollFlags,
-    Poll,
-    PollAnswer,
-    PollState,
-    PollVote,
-    PollResult,
-    PrivacyAccess,
-    PrivacySettings,
-)
 
 
 def reverse_translate_message(message: Message) -> MessageMappingModel | None:
@@ -302,3 +302,4 @@ def reverse_translate_privacy_settings(
         hide_online_status=privacy_settings.hide_online_status,
         safe_content_only=privacy_settings.safe_content_only,
     )
+# ruff: noqa: N999

@@ -1,10 +1,11 @@
 import unittest
 
-from pyromax.dispatcher.Router import Router
 from pyromax.dispatcher.event.Handler import FilterObject, Handler
 from pyromax.dispatcher.event.UpdateType import UNKNOWN_UPDATE
+from pyromax.dispatcher.Router import Router
 from pyromax.filters.base import Filter
 from pyromax.filters.logic import and_f, invert_f, or_f
+from pyromax.models import IncomingCallEvent
 from pyromax.models.Chat import Chat
 from pyromax.models.Message import Message
 
@@ -86,3 +87,23 @@ class DispatcherAndFilterTest(unittest.IsolatedAsyncioTestCase):
             await router.notify(object(), {}),  # type: ignore[arg-type]
             UNKNOWN_UPDATE,
         )
+
+    async def test_regular_router_dispatches_incoming_call_event(self) -> None:
+        router = Router()
+        received: list[IncomingCallEvent] = []
+
+        @router.incoming_call()
+        async def handle(event: IncomingCallEvent) -> str:
+            received.append(event)
+            return "accepted-by-handler"
+
+        event = IncomingCallEvent(
+            vcp="broken",
+            caller_id=100500,
+            conversation_id="conversation-id",
+        )
+
+        result = await router.notify(event, {IncomingCallEvent: event})
+
+        self.assertEqual(result, "accepted-by-handler")
+        self.assertEqual(received, [event])

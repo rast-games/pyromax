@@ -1,19 +1,18 @@
 from __future__ import annotations
-from collections.abc import AsyncGenerator
-from typing import Any, cast, Callable
-from functools import partial
 
+from collections.abc import AsyncGenerator, Callable
+from functools import partial
+from typing import Any, cast
+
+from ....exceptions import GetUpdatesProtocolError, MapperApiError
+from ....models import BaseMaxObject
 from ....protocol import Response
-from ....exceptions import MapperApiError, GetUpdatesProtocolError
-from .payloads.responses import ErrorMessageResponse
-from .translate.ToDTO import update_translate
 from ...registry import register_mapper
 from .LifecycleManager import LifecycleManager
-from .responses import FailedUpdateResponse
-
-
 from .mixins import FullMixin
-from ....models import BaseMaxObject
+from .payloads.responses import ErrorMessageResponse
+from .responses import FailedUpdateResponse
+from .translate.ToDTO import update_translate
 
 
 @register_mapper("EnvelopeV11")
@@ -97,3 +96,4 @@ class Mapper(FullMixin):
         return partial(update_translate, context=context), self._listen_updates(
             context=context
         )
+# ruff: noqa: N999

@@ -5,7 +5,7 @@ import logging
 import ssl
 from importlib import resources
 from socket import gaierror
-from typing import TYPE_CHECKING, Any, Final
+from typing import TYPE_CHECKING, Any, ClassVar, Final
 
 from python_socks.async_.asyncio import Proxy
 
@@ -35,7 +35,7 @@ CLOSE_TIMEOUT: Final = 10
 class SocketTransport(StreamTransport[SocketEncoding[Any, Any]]):
 
     BASE_EXCEPTION_FOR_TRANSPORT = BaseTransportError
-    OTHER_EXCEPTIONS_FOR_TRANSPORT = [
+    OTHER_EXCEPTIONS_FOR_TRANSPORT: ClassVar[list[type[Exception]]] = [
         ReceivingTransportError,
         SendingTransportError,
     ]
@@ -189,7 +189,7 @@ class SocketTransport(StreamTransport[SocketEncoding[Any, Any]]):
             await self.close()
             self.__buffer.clear()
             raise ReceivingTransportError(f"Connection broken: {e}")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - handle backend exceptions at the API boundary
             # self.__buffer = bytearray()
             await self.close()
             self.__buffer.clear()
@@ -326,8 +326,8 @@ class SocketTransport(StreamTransport[SocketEncoding[Any, Any]]):
                 )
             self.__logger.info("Socket closed")
         except Exception as e:
-            self.__logger.error(
-                "Handle unknown error while transport closing=%s", e, exc_info=True
+            self.__logger.exception(
+                "Handle unknown error while transport closing"
             )
             raise CloseTransportError(f"Socket transport closing error: {e}") from e
 

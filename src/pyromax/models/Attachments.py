@@ -31,3 +31,4 @@ class ShareAttachment(BaseFileAttachment):
 
 class ControlAttachment(BaseFileAttachment):
     pass
+# ruff: noqa: N999

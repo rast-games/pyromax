@@ -1,46 +1,44 @@
 from collections.abc import Iterable
 from datetime import datetime, timedelta
-from typing import cast, Any, overload, Literal
+from typing import Any, Literal, overload
 
+from ...exceptions import MapperApiError, ReactionError, SendMessageError
 from ...methods import (
-    SendMessageMethod,
-    ForwardMessageMethod,
-    GetMessagesMethod,
-    EditMessageMethod,
-    GetChatHistoryMethod,
-    DeleteMessagesMethod,
-    PinMessageMethod,
-    AddReactionMethod,
-    RemoveReactionMethod,
-    GetReactionsMethod,
-    ReadMessageMethod,
-    CreatePollMethod,
-    VotePollMethod,
-    SendCommentMethod,
-    FetchCommentsMethod,
-    EditCommentMethod,
-    DeleteCommentMethod,
     AddCommentReactionMethod,
-    GetCommentMethod,
-    GetCommentsMethod,
-    RemoveCommentReactionMethod,
-    SubscribeCommentsMethod,
-    GetCommentsInfoMethod,
+    AddReactionMethod,
+    CreatePollMethod,
+    DeleteCommentMethod,
+    DeleteMessagesMethod,
     DeleteUserCommentsMethod,
+    EditCommentMethod,
+    EditMessageMethod,
+    FetchCommentsMethod,
+    ForwardMessageMethod,
+    GetChatHistoryMethod,
+    GetCommentMethod,
+    GetCommentsInfoMethod,
+    GetCommentsMethod,
+    GetMessagesMethod,
+    GetReactionsMethod,
+    PinMessageMethod,
+    ReadMessageMethod,
+    RemoveCommentReactionMethod,
+    RemoveReactionMethod,
+    SendCommentMethod,
+    SendMessageMethod,
+    SubscribeCommentsMethod,
+    VotePollMethod,
 )
-
-from ...exceptions import SendMessageError, MapperApiError, ReactionError
-
 from ...models import (
     BaseFileAttachment,
-    MessageLink,
-    Message,
-    EmojiReaction,
-    ReadState,
-    Poll,
-    PollState,
     Chat,
     CommentsInfoUpdate,
+    EmojiReaction,
+    Message,
+    MessageLink,
+    Poll,
+    PollState,
+    ReadState,
 )
 from .CoreMixinsProtocol import CoreMixinsProtocol
 
@@ -80,23 +78,20 @@ class MessageMixin(CoreMixinsProtocol):
         """
 
         try:
-            return cast(
-                Message | None,
-                await self(
-                    SendMessageMethod,
-                    text=text,
-                    chat_id=chat_id,
-                    attaches=attaches,
-                    link=link,
-                    notify=notify,
-                    send_at=send_at,
-                ),
+            return await self(
+                SendMessageMethod,
+                text=text,
+                chat_id=chat_id,
+                attaches=attaches,
+                link=link,
+                notify=notify,
+                send_at=send_at,
             )
         except SendMessageError as e:
             if self._logger is None:
                 raise AttributeError("logger not initialized in MaxApi instance")
             self._logger.warning("Failed to send message: %s", e)
-            raise e
+            raise
 
     async def forward_message(
         self,
@@ -120,21 +115,18 @@ class MessageMixin(CoreMixinsProtocol):
         :raises AttributeError: If logger not initialized in MaxApi instance.
         """
         try:
-            return cast(
-                Message | None,
-                await self(
-                    ForwardMessageMethod,
-                    message_id=message_id,
-                    to_chat_id=to_chat_id,
-                    from_chat_id=from_chat_id,
-                    notify=notify,
-                ),
+            return await self(
+                ForwardMessageMethod,
+                message_id=message_id,
+                to_chat_id=to_chat_id,
+                from_chat_id=from_chat_id,
+                notify=notify,
             )
         except SendMessageError as e:
             if self._logger is None:
                 raise AttributeError("logger not initialized in MaxApi instance")
             self._logger.warning("Failed to forward message: %s", e)
-            raise e
+            raise
 
     async def edit_message(
         self,
@@ -160,15 +152,12 @@ class MessageMixin(CoreMixinsProtocol):
         :rtype: Message
         """
 
-        return cast(
-            Message,
-            await self(
-                EditMessageMethod,
-                chat_id=chat_id,
-                message_id=message_id,
-                text=text,
-                attaches=attaches,
-            ),
+        return await self(
+            EditMessageMethod,
+            chat_id=chat_id,
+            message_id=message_id,
+            text=text,
+            attaches=attaches,
         )
 
     async def get_messages(
@@ -184,13 +173,10 @@ class MessageMixin(CoreMixinsProtocol):
         :rtype: list[Message]
         """
 
-        return cast(
-            list[Message],
-            await self(
-                GetMessagesMethod,
-                chat_id=chat_id,
-                message_ids=message_ids,
-            ),
+        return await self(
+            GetMessagesMethod,
+            chat_id=chat_id,
+            message_ids=message_ids,
         )
 
     async def get_message(self, chat_id: int, message_id: int | str) -> Message | None:
@@ -338,23 +324,18 @@ class MessageMixin(CoreMixinsProtocol):
         :rtype: list[Message] | list[str | int] | tuple[list[Message] | list[str | int], Chat | None]
         """
 
-        return cast(
-            list[Message]
-            | list[str | int]
-            | tuple[list[Message] | list[str | int], Chat | None],
-            await self(
-                GetChatHistoryMethod,
-                chat_id=chat_id,
-                forward=forward,
-                backward=backward,
-                backward_time=backward_time,
-                forward_time=forward_time,
-                from_time=from_time,
-                item_type=item_type,
-                get_chat=get_chat,
-                get_messages=get_messages,
-                interactive=interactive,
-            ),
+        return await self(
+            GetChatHistoryMethod,
+            chat_id=chat_id,
+            forward=forward,
+            backward=backward,
+            backward_time=backward_time,
+            forward_time=forward_time,
+            from_time=from_time,
+            item_type=item_type,
+            get_chat=get_chat,
+            get_messages=get_messages,
+            interactive=interactive,
         )
 
     async def delete_messages(
@@ -372,14 +353,11 @@ class MessageMixin(CoreMixinsProtocol):
         :param for_me: Delete only for the current account.
         :type for_me: bool
         """
-        return cast(
-            None,
-            await self(
-                DeleteMessagesMethod,
-                chat_id=chat_id,
-                message_ids=message_ids,
-                for_me=for_me,
-            ),
+        return await self(
+            DeleteMessagesMethod,
+            chat_id=chat_id,
+            message_ids=message_ids,
+            for_me=for_me,
         )
 
     async def pin_message(
@@ -394,14 +372,11 @@ class MessageMixin(CoreMixinsProtocol):
         :param notify: Whether MAX should notify affected users.
         :type notify: bool
         """
-        return cast(
-            None,
-            await self(
-                PinMessageMethod,
-                chat_id=chat_id,
-                message_id=message_id,
-                notify=notify,
-            ),
+        return await self(
+            PinMessageMethod,
+            chat_id=chat_id,
+            message_id=message_id,
+            notify=notify,
         )
 
     async def add_reaction(
@@ -429,15 +404,12 @@ class MessageMixin(CoreMixinsProtocol):
         """
 
         try:
-            return cast(
-                EmojiReaction | None,
-                await self(
-                    AddReactionMethod,
-                    chat_id=chat_id,
-                    message_id=message_id,
-                    reaction_id=reaction_id,
-                    reaction_type=reaction_type,
-                ),
+            return await self(
+                AddReactionMethod,
+                chat_id=chat_id,
+                message_id=message_id,
+                reaction_id=reaction_id,
+                reaction_type=reaction_type,
             )
         except MapperApiError as e:
             raise ReactionError("add reaction failed") from e
@@ -457,10 +429,7 @@ class MessageMixin(CoreMixinsProtocol):
         :rtype: EmojiReaction | None
         """
 
-        return cast(
-            EmojiReaction | None,
-            await self(RemoveReactionMethod, chat_id=chat_id, message_id=message_id),
-        )
+        return await self(RemoveReactionMethod, chat_id=chat_id, message_id=message_id)
 
     async def get_reactions(
         self,
@@ -477,10 +446,7 @@ class MessageMixin(CoreMixinsProtocol):
         :rtype: dict[str, EmojiReaction] | None
         """
 
-        return cast(
-            dict[str, EmojiReaction] | None,
-            await self(GetReactionsMethod, chat_id=chat_id, message_ids=message_ids),
-        )
+        return await self(GetReactionsMethod, chat_id=chat_id, message_ids=message_ids)
 
     async def read_message(
         self,
@@ -503,15 +469,12 @@ class MessageMixin(CoreMixinsProtocol):
         :rtype: ReadState
         """
 
-        return cast(
-            ReadState,
-            await self(
-                ReadMessageMethod,
-                chat_id=chat_id,
-                message_id=message_id,
-                typeof=typeof,
-                mark=mark,
-            ),
+        return await self(
+            ReadMessageMethod,
+            chat_id=chat_id,
+            message_id=message_id,
+            typeof=typeof,
+            mark=mark,
         )
 
     async def create_poll(
@@ -526,12 +489,9 @@ class MessageMixin(CoreMixinsProtocol):
         :rtype: Poll
         """
 
-        return cast(
-            Poll,
-            await self(
-                CreatePollMethod,
-                poll=poll,
-            ),
+        return await self(
+            CreatePollMethod,
+            poll=poll,
         )
 
     async def vote_poll(
@@ -555,15 +515,12 @@ class MessageMixin(CoreMixinsProtocol):
         :rtype: PollState
         """
 
-        return cast(
-            PollState,
-            await self(
-                VotePollMethod,
-                chat_id=chat_id,
-                message_id=message_id,
-                poll_id=poll_id,
-                answer_ids=answer_ids,
-            ),
+        return await self(
+            VotePollMethod,
+            chat_id=chat_id,
+            message_id=message_id,
+            poll_id=poll_id,
+            answer_ids=answer_ids,
         )
 
     async def send_comment(
@@ -586,17 +543,14 @@ class MessageMixin(CoreMixinsProtocol):
         :param notify: Whether MAX should notify affected users.
         :returns: The created comment, or ``None`` after a transport failure.
         """
-        return cast(
-            Message | None,
-            await self(
-                SendCommentMethod,
-                chat_id=chat_id,
-                post_id=post_id,
-                text=text,
-                reply_to=reply_to,
-                attachments=attachments,
-                notify=notify,
-            ),
+        return await self(
+            SendCommentMethod,
+            chat_id=chat_id,
+            post_id=post_id,
+            text=text,
+            reply_to=reply_to,
+            attachments=attachments,
+            notify=notify,
         )
 
     @overload
@@ -678,20 +632,15 @@ class MessageMixin(CoreMixinsProtocol):
         | tuple[list[Message] | list[int | str], Chat | None]
     ):
         """Fetch comments for a channel post."""
-        return cast(
-            list[Message]
-            | list[int | str]
-            | tuple[list[Message] | list[int | str], Chat | None],
-            await self(
-                FetchCommentsMethod,
-                chat_id=chat_id,
-                post_id=post_id,
-                from_=from_,
-                backward=backward,
-                get_messages=get_messages,
-                forward=forward,
-                get_chat=get_chat,
-            ),
+        return await self(
+            FetchCommentsMethod,
+            chat_id=chat_id,
+            post_id=post_id,
+            from_=from_,
+            backward=backward,
+            get_messages=get_messages,
+            forward=forward,
+            get_chat=get_chat,
         )
 
     async def edit_comment(
@@ -703,16 +652,13 @@ class MessageMixin(CoreMixinsProtocol):
         attachments: list[BaseFileAttachment] | None = None,
     ) -> Message:
         """Edit a comment on a channel post."""
-        return cast(
-            Message,
-            await self(
-                EditCommentMethod,
-                chat_id=chat_id,
-                post_id=post_id,
-                message_id=message_id,
-                text=text,
-                attachments=attachments,
-            ),
+        return await self(
+            EditCommentMethod,
+            chat_id=chat_id,
+            post_id=post_id,
+            message_id=message_id,
+            text=text,
+            attachments=attachments,
         )
 
     async def get_comments(
@@ -722,14 +668,11 @@ class MessageMixin(CoreMixinsProtocol):
         message_ids: list[int | str],
     ) -> list[Message]:
         """Get specific comments from a channel post."""
-        return cast(
-            list[Message],
-            await self(
-                GetCommentsMethod,
-                chat_id=chat_id,
-                post_id=post_id,
-                message_ids=message_ids,
-            ),
+        return await self(
+            GetCommentsMethod,
+            chat_id=chat_id,
+            post_id=post_id,
+            message_ids=message_ids,
         )
 
     async def get_comment(
@@ -739,14 +682,11 @@ class MessageMixin(CoreMixinsProtocol):
         message_id: int | str,
     ) -> Message | None:
         """Get one comment from a channel post."""
-        return cast(
-            Message | None,
-            await self(
-                GetCommentMethod,
-                chat_id=chat_id,
-                post_id=post_id,
-                message_id=message_id,
-            ),
+        return await self(
+            GetCommentMethod,
+            chat_id=chat_id,
+            post_id=post_id,
+            message_id=message_id,
         )
 
     async def delete_comment(
@@ -757,15 +697,12 @@ class MessageMixin(CoreMixinsProtocol):
         for_me: bool = False,
     ) -> bool:
         """Delete comments from a channel post."""
-        return cast(
-            bool,
-            await self(
-                DeleteCommentMethod,
-                chat_id=chat_id,
-                post_id=post_id,
-                message_ids=message_ids,
-                for_me=for_me,
-            ),
+        return await self(
+            DeleteCommentMethod,
+            chat_id=chat_id,
+            post_id=post_id,
+            message_ids=message_ids,
+            for_me=for_me,
         )
 
     async def add_comment_reaction(
@@ -776,15 +713,12 @@ class MessageMixin(CoreMixinsProtocol):
         reaction: str,
     ) -> EmojiReaction | None:
         """Add or replace the current account's reaction to a comment."""
-        return cast(
-            EmojiReaction | None,
-            await self(
-                AddCommentReactionMethod,
-                chat_id=chat_id,
-                post_id=post_id,
-                message_id=message_id,
-                reaction=reaction,
-            ),
+        return await self(
+            AddCommentReactionMethod,
+            chat_id=chat_id,
+            post_id=post_id,
+            message_id=message_id,
+            reaction=reaction,
         )
 
     async def remove_comment_reaction(
@@ -794,14 +728,11 @@ class MessageMixin(CoreMixinsProtocol):
         message_id: int | str,
     ) -> EmojiReaction | None:
         """Remove the current account's reaction from a comment."""
-        return cast(
-            EmojiReaction | None,
-            await self(
-                RemoveCommentReactionMethod,
-                chat_id=chat_id,
-                post_id=post_id,
-                message_id=message_id,
-            ),
+        return await self(
+            RemoveCommentReactionMethod,
+            chat_id=chat_id,
+            post_id=post_id,
+            message_id=message_id,
         )
 
     async def subscribe_comments(
@@ -811,14 +742,11 @@ class MessageMixin(CoreMixinsProtocol):
         subscribe: bool = True,
     ) -> None:
         """Subscribe to or unsubscribe from a post's comment events."""
-        return cast(
-            None,
-            await self(
-                SubscribeCommentsMethod,
-                chat_id=chat_id,
-                post_id=post_id,
-                subscribe=subscribe,
-            ),
+        return await self(
+            SubscribeCommentsMethod,
+            chat_id=chat_id,
+            post_id=post_id,
+            subscribe=subscribe,
         )
 
     async def get_comments_info(
@@ -827,13 +755,10 @@ class MessageMixin(CoreMixinsProtocol):
         post_ids: list[int],
     ) -> list[CommentsInfoUpdate]:
         """Get comment counters for channel posts."""
-        return cast(
-            list[CommentsInfoUpdate],
-            await self(
-                GetCommentsInfoMethod,
-                chat_id=chat_id,
-                post_ids=post_ids,
-            ),
+        return await self(
+            GetCommentsInfoMethod,
+            chat_id=chat_id,
+            post_ids=post_ids,
         )
 
     async def delete_user_comments(
@@ -844,13 +769,11 @@ class MessageMixin(CoreMixinsProtocol):
         message_id: int | str,
     ) -> bool:
         """Delete a user's comments through the dedicated server operation."""
-        return cast(
-            bool,
-            await self(
-                DeleteUserCommentsMethod,
-                chat_id=chat_id,
-                post_id=post_id,
-                user_id=user_id,
-                message_id=message_id,
-            ),
+        return await self(
+            DeleteUserCommentsMethod,
+            chat_id=chat_id,
+            post_id=post_id,
+            user_id=user_id,
+            message_id=message_id,
         )
+# ruff: noqa: N999

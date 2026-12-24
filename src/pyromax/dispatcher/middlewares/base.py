@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-from typing import Any, TypeVar, TYPE_CHECKING, TypeAlias, Generic
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Awaitable
-
+from collections.abc import Awaitable, Callable
+from typing import TYPE_CHECKING, Any, Generic, TypeAlias, TypeVar
 
 if TYPE_CHECKING:
     from ..event import MaxObject

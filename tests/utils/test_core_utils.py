@@ -83,6 +83,8 @@ class UtilityTest(unittest.IsolatedAsyncioTestCase):
 
     def test_backoff_rejects_jitter_above_maximum(self) -> None:
         backoff = Backoff(BackoffConfig(1, 2, 2, 1))
-        with patch("pyromax.utils.backoff.normalvariate", return_value=3):
-            with self.assertRaises(BackoffError):
-                next(backoff)
+        with (
+            patch("pyromax.utils.backoff.normalvariate", return_value=3),
+            self.assertRaises(BackoffError),
+        ):
+            next(backoff)

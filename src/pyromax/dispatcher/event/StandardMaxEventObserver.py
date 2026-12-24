@@ -1,19 +1,19 @@
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Awaitable
-from typing import Generic, TYPE_CHECKING, Any
+from collections.abc import Awaitable, Callable, Iterable
+from typing import TYPE_CHECKING, Any, Generic
 
-from .base import SkipHandler
-from ..ObserverPattern import Observer
-from .Handler import Handler, FilterObject
-from ..middlewares.manager import MiddlewareManager
 from ..middlewares.base import MiddlewareType
-from .UpdateType import ResolvedUpdate, MaxObject, UNHANDLED
+from ..middlewares.manager import MiddlewareManager
+from ..ObserverPattern import Observer
+from .base import SkipHandler
+from .Handler import FilterObject, Handler
+from .UpdateType import UNHANDLED, MaxObject, ResolvedUpdate
 
 if TYPE_CHECKING:
     from ...filters import Filter
-    from ..Router import Router
     from ...filters.magic import MagicFilter
+    from ..Router import Router
 
 
 class StandardMaxEventObserver(Observer, Generic[ResolvedUpdate]):
@@ -232,3 +232,4 @@ class StandardMaxEventObserver(Observer, Generic[ResolvedUpdate]):
             return func
 
         return decorator
+# ruff: noqa: N999

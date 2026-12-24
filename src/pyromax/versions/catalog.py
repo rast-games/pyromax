@@ -4,8 +4,8 @@ from typing import Any
 
 import aiohttp
 
-from ..models.ApkBuildFingerprint import ApkBuildFingerprint
 from ..exceptions import VersionAlreadyExistsError, VersionNotFoundError
+from ..models.ApkBuildFingerprint import ApkBuildFingerprint
 
 
 class VersionApi:
@@ -76,14 +76,14 @@ class VersionApi:
             data = await response.json()
 
         if not isinstance(data, dict):
-            raise ValueError("Version catalog response must be an object")
+            raise ValueError("Version catalog response must be an object")  # noqa: TRY004 - preserve public exception type
         return self._convert_data(data)
 
     def _load_fingerprints(self) -> dict[str, Any]:
         with self.path.open("r", encoding="utf-8") as file:
             data = json.load(file)
         if not isinstance(data, dict):
-            raise ValueError("Bundled version catalog must be an object")
+            raise ValueError("Bundled version catalog must be an object")  # noqa: TRY004 - preserve public exception type
         return data
 
     @staticmethod

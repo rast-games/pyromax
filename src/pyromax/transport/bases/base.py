@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-from typing import Any, TypeVar, Generic, TYPE_CHECKING
 from abc import abstractmethod
+from typing import TYPE_CHECKING, Any, Generic, TypeVar
 
-
-from ...mixins import AsyncInitializerMixin
 from ...encoding import BaseEncoding
+from ...mixins import AsyncInitializerMixin
 
 if TYPE_CHECKING:
     from ...config import ExtraConfig

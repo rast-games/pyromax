@@ -1,38 +1,42 @@
 import time
-from typing import cast
 from collections.abc import Iterable
 from functools import reduce
 from operator import or_
+from typing import cast
 
-from .MixinProtocol import MixinProtocol, T_CHAT
 from .....exceptions import MapperApiError
-from .....models import Chat, Message, Member, ChannelPermissions
+from .....models import ChannelPermissions, Chat, Member, Message
 from ..methods.immutable import (
-    CreateChatMethod,
-    ChatMemberOperationMethod,
-    ChangeGroupSettingsMethod,
+    AddAdminMethod,
     ChangeGroupProfileMethod,
-    JoinGroupMethod,
-    ResolveGroupByLinkMethod,
-    RevokePrivateLinkMethod,
-    GetChatInfoMethod,
-    LeaveChatMethod,
+    ChangeGroupSettingsMethod,
+    ChatMemberOperationMethod,
+    CreateChatMethod,
+    DeleteChatMethod,
     FetchChatsMethod,
     FetchJoinRequestsMethod,
-    DeleteChatMethod,
-    AddAdminMethod,
-    SetChannelCommentsMethod as SetChannelCommentsProtocolMethod,
+    GetChatInfoMethod,
+    JoinGroupMethod,
+    LeaveChatMethod,
+    ResolveGroupByLinkMethod,
+    RevokePrivateLinkMethod,
+)
+from ..methods.immutable import (
     BlockCommentAuthorMethod as BlockCommentAuthorProtocolMethod,
 )
+from ..methods.immutable import (
+    SetChannelCommentsMethod as SetChannelCommentsProtocolMethod,
+)
 from ..payloads.responses import (
-    CreateGroupResponse,
     ChatContainsResponse,
     ChatsContainsResponse,
-    MessageContainsResponse,
+    CreateGroupResponse,
     MembersContainsResponse,
+    MessageContainsResponse,
 )
-from ..translate.ToDTO import translate_models
 from ..translate.FromDTO import reverse_translate_channel_permissions
+from ..translate.ToDTO import translate_models
+from .MixinProtocol import T_CHAT, MixinProtocol
 
 
 class ChatMixin(MixinProtocol):
@@ -614,7 +618,6 @@ class ChatMixin(MixinProtocol):
             )
         )
 
-        return None
 
     async def add_admin(
         self, chat_id: int, user_id: int, permissions: Iterable[ChannelPermissions]
@@ -640,4 +643,3 @@ class ChatMixin(MixinProtocol):
                 permissions=reduce(or_, mapped_channel_permissions),
             )
         )
-        return None

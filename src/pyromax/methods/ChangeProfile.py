@@ -1,7 +1,5 @@
-from typing import cast
-
-from .Base import BaseMaxApiMethod
 from ..models.Profile import Profile
+from .Base import BaseMaxApiMethod
 
 
 class ChangeProfileMethod(BaseMaxApiMethod[Profile]):
@@ -35,15 +33,13 @@ class ChangeProfileMethod(BaseMaxApiMethod[Profile]):
         if not self._max_api:
             raise RuntimeError("ChangeProfile method not bound to MaxApi instance")
 
-        return cast(
-            Profile,
-            await self._max_api.mapper.call_method(
-                type(self),
-                first_name=first_name,
-                last_name=last_name,
-                description=description,
-                photo=photo,
-                file_name=file_name,
-                photo_token=photo_token,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            first_name=first_name,
+            last_name=last_name,
+            description=description,
+            photo=photo,
+            file_name=file_name,
+            photo_token=photo_token,
         )
+# ruff: noqa: N999

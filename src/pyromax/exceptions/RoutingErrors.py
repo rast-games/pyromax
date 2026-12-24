@@ -15,3 +15,4 @@ class RequestWasCancelledError(RoutingError):
 
 class SequenceExhaustedError(RoutingError):
     """Raised when a sequence is exhausted."""
+# ruff: noqa: N999

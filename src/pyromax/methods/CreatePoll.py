@@ -1,7 +1,5 @@
-from typing import cast
-
-from .Base import BaseMaxApiMethod
 from ..models.Poll import Poll
+from .Base import BaseMaxApiMethod
 
 
 class CreatePollMethod(BaseMaxApiMethod[Poll]):
@@ -20,10 +18,8 @@ class CreatePollMethod(BaseMaxApiMethod[Poll]):
         if not self._max_api:
             raise RuntimeError("CreatePoll method not bound to MaxApi instance")
 
-        return cast(
-            Poll,
-            await self._max_api.mapper.call_method(
-                type(self),
-                poll=poll,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            poll=poll,
         )
+# ruff: noqa: N999

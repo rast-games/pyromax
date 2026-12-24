@@ -8,6 +8,8 @@ from typing import TYPE_CHECKING
 
 from pydantic import BaseModel
 
+from ..methods.immutable import SendTelemetryMethod
+from ..payloads.models import TelemetryEventMappingModel
 from .Navigation import (
     MAIN_TAB_PARAMS,
     NavigationPlanner,
@@ -18,13 +20,11 @@ from .PayloadsConstructor import (
     TelemetryPayloadBuilder,
     now_ms,
 )
-from ..methods.immutable import SendTelemetryMethod
-from ..payloads.models import TelemetryEventMappingModel
 
 if TYPE_CHECKING:
     from .....core import MaxApi
-    from ..Mapper import Mapper
     from .....models import Chat
+    from ..Mapper import Mapper
 
 
 class TelemetryTiming(BaseModel):
@@ -234,3 +234,4 @@ def _chat_source_type(chat: Chat) -> int:
     if str(chat.type) == "ChatType.DIALOG" or chat.type == "DIALOG":
         return 1
     return 2
+# ruff: noqa: N999

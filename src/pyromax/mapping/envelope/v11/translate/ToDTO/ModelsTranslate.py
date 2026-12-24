@@ -1,59 +1,139 @@
 import operator
 from abc import ABC, abstractmethod
-from functools import reduce
-from typing import cast, Generic, Any, TYPE_CHECKING, Literal
 from enum import Enum
+from functools import reduce
+from typing import TYPE_CHECKING, Any, Generic, Literal, cast
 
 from typing_extensions import TypeVar
 
+from ......models import (
+    BaseFileAttachment,
+    BaseMaxObject,
+    CallAcceptedParticipant,
+    CallAcceptResult,
+    CallChatLinkResult,
+    CallConnectionUpdate,
+    CallConversation,
+    CallConversationClosedUpdate,
+    CallConversationParams,
+    CallConversationState,
+    CallCustomDataResult,
+    CallDataTransmissionResult,
+    CallDisplayLayoutResult,
+    CallExternalId,
+    CallFeatureSetChangedUpdate,
+    CallFeaturesPerRoleChangedUpdate,
+    CallHungUpUpdate,
+    CallIceServer,
+    CallMarker,
+    CallMediaModifiers,
+    CallMediaSettings,
+    CallMediaSettingsChangedUpdate,
+    CallMediaSettingsChangeResult,
+    CallNetworkSettings,
+    CallNetworkThreshold,
+    CallParticipant,
+    CallPeer,
+    CallPeerRegisteredUpdate,
+    CallRoom,
+    CallRooms,
+    CallSession,
+    CallSettingsUpdate,
+    CallToken,
+    CallTransmittedDataUpdate,
+    CallTurnServer,
+    CallVideoSettings,
+    Chat,
+    Contact,
+    DelayedAttributes,
+    EmojiReaction,
+    Folder,
+    FolderList,
+    FolderUpdate,
+    IncomingCallEvent,
+    IncomingCallSignalingConfig,
+    Member,
+    Message,
+    MessageLink,
+    Name,
+    Poll,
+    PollAnswer,
+    PollFlags,
+    PollResult,
+    PollState,
+    PollVote,
+    Presence,
+    Profile,
+    ReadState,
+    Session,
+    UnknownCallSignalingUpdate,
+)
+from ...payloads.calls import (
+    AcceptCallResponseMappingModel,
+    CallConnectionUpdateMappingModel,
+    CallConversationClosedUpdateMappingModel,
+    CallConversationParamsMappingModel,
+    CallConversationStateMappingModel,
+    CallExternalIdMappingModel,
+    CallFeatureSetChangedUpdateMappingModel,
+    CallFeaturesPerRoleChangedUpdateMappingModel,
+    CallHungUpUpdateMappingModel,
+    CallIceServerMappingModel,
+    CallMarkerMappingModel,
+    CallMediaModifiersMappingModel,
+    CallMediaSettingsChangedUpdateMappingModel,
+    CallMediaSettingsMappingModel,
+    CallNetworkSettingsMappingModel,
+    CallNetworkThresholdMappingModel,
+    CallParticipantMappingModel,
+    CallPeerMappingModel,
+    CallPeerRegisteredUpdateMappingModel,
+    CallRoomMappingModel,
+    CallSettingsUpdateMappingModel,
+    CallSignalingNotificationMappingModel,
+    CallTransmittedDataUpdateMappingModel,
+    CallTurnServerMappingModel,
+    CallVideoSettingsMappingModel,
+    ChangeMediaSettingsResponseMappingModel,
+    CustomDataResponseMappingModel,
+    GetCallRoomsResponseMappingModel,
+    IncomingCallUpdateMappingModel,
+    IncomingCallVcpMappingModel,
+    TransmitDataResponseMappingModel,
+    UpdateDisplayLayoutResponseMappingModel,
+)
+from ...payloads.models import (
+    ChatMappingModel,
+    ContactMappingModel,
+    FolderListMappingModel,
+    FolderMappingModel,
+    FolderUpdateMappingModel,
+    MemberMappingModel,
+    MessageMappingModel,
+    NameMappingModel,
+    PollMappingModel,
+    PollResultMappingModel,
+    PollStateMappingModel,
+    PollVoteMappingModel,
+    PresenceMappingModel,
+    ProfileMappingModel,
+    ReactionInfoMappingModel,
+    ReadStateMappingModel,
+    SessionMappingModel,
+)
+from ...payloads.responses import (
+    CallAuthAnonymLoginResponse,
+    CreateConversationResponse,
+    GetCallsTokenResponse,
+    IceResponse,
+    LinkCallToChatResponse,
+    StunResponse,
+    TurnResponse,
+)
 from ...payloads.shared import (
     CamelCaseModel,
     PollAnswerMappingModel,
     PollFlagsMappingModel,
-)
-from ......models import (
-    Contact,
-    DelayedAttributes,
-    Message,
-    MessageLink,
-    BaseMaxObject,
-    BaseFileAttachment,
-    EmojiReaction,
-    ReadState,
-    Chat,
-    Name,
-    Profile,
-    Presence,
-    Member,
-    Folder,
-    FolderUpdate,
-    FolderList,
-    Session,
-    Poll,
-    PollState,
-    PollResult,
-    PollVote,
-    PollAnswer,
-    PollFlags,
-)
-from ...payloads.models import (
-    ContactMappingModel,
-    MessageMappingModel,
-    ReadStateMappingModel,
-    ReactionInfoMappingModel,
-    ChatMappingModel,
-    NameMappingModel,
-    ProfileMappingModel,
-    PresenceMappingModel,
-    MemberMappingModel,
-    FolderMappingModel,
-    FolderUpdateMappingModel,
-    FolderListMappingModel,
-    SessionMappingModel,
-    PollMappingModel,
-    PollVoteMappingModel,
-    PollStateMappingModel,
-    PollResultMappingModel,
 )
 
 TranslateObj = TypeVar("TranslateObj", bound=CamelCaseModel | Enum)
@@ -78,7 +158,6 @@ class BaseTranslateMappingModel(ABC, Generic[TranslateObj, ReturnObj]):
             :returns: The resulting ReturnObj value.
             :rtype: ReturnObj
             """
-            pass
 
     else:
 
@@ -98,7 +177,6 @@ class BaseTranslateMappingModel(ABC, Generic[TranslateObj, ReturnObj]):
             :returns: The resulting BaseMaxObject value.
             :rtype: BaseMaxObject
             """
-            pass
 
 
 class TranslateName(BaseTranslateMappingModel[NameMappingModel]):
@@ -242,8 +320,8 @@ class TranslateMessage(BaseTranslateMappingModel[MessageMappingModel]):
                 msg_id = int(msg_id) if msg_id.isdigit() else 0
             elif msg_id is None:
                 msg_id = -1
-            else:
-                msg_id = msg_id
+
+
 
             if msg.chat_id is None:
                 chat_id = fallback_chat_id
@@ -645,6 +723,666 @@ class TranslatePoll(BaseTranslateMappingModel[PollMappingModel, Poll]):
         )
 
 
+class TranslateCallExternalId(
+    BaseTranslateMappingModel[CallExternalIdMappingModel, CallExternalId]
+):
+    @staticmethod
+    def translate(external_id: CallExternalIdMappingModel) -> CallExternalId:
+        return CallExternalId(id=str(external_id.id), type=external_id.type)
+
+
+class TranslateCallParticipant(
+    BaseTranslateMappingModel[CallParticipantMappingModel, CallParticipant]
+):
+    @staticmethod
+    def translate(participant: CallParticipantMappingModel) -> CallParticipant:
+        return CallParticipant(
+            id=participant.id,
+            external_id=(
+                TranslateCallExternalId.translate(participant.external_id)
+                if participant.external_id is not None
+                else None
+            ),
+            participant_type=participant.participant_type,
+            state=participant.state,
+            roles=participant.roles,
+            permissions=participant.permissions,
+            media_settings=(
+                TranslateCallMediaSettings.translate(participant.media_settings)
+                if participant.media_settings is not None
+                else None
+            ),
+        )
+
+
+class TranslateCallRoom(BaseTranslateMappingModel[CallRoomMappingModel, CallRoom]):
+    @staticmethod
+    def translate(room: CallRoomMappingModel) -> CallRoom:
+        return CallRoom(
+            id=room.id,
+            participants=[
+                TranslateCallParticipant.translate(participant)
+                for participant in room.participants
+            ],
+        )
+
+
+class TranslateCallRooms(
+    BaseTranslateMappingModel[GetCallRoomsResponseMappingModel, CallRooms]
+):
+    @staticmethod
+    def translate(response: GetCallRoomsResponseMappingModel) -> CallRooms:
+        return CallRooms(
+            sequence=response.sequence,
+            stamp=response.stamp,
+            rooms=[TranslateCallRoom.translate(room) for room in response.rooms],
+        )
+
+
+class TranslateCallAcceptResult(
+    BaseTranslateMappingModel[AcceptCallResponseMappingModel, CallAcceptResult]
+):
+    @staticmethod
+    def translate(response: AcceptCallResponseMappingModel) -> CallAcceptResult:
+        participants = [
+            CallAcceptedParticipant(
+                id=participant_id,
+                type=(
+                    response.participant_types[index]
+                    if index < len(response.participant_types)
+                    else None
+                ),
+                device_index=(
+                    response.participant_device_idxs[index]
+                    if index < len(response.participant_device_idxs)
+                    else None
+                ),
+            )
+            for index, participant_id in enumerate(response.participant_ids)
+        ]
+        return CallAcceptResult(
+            sequence=response.sequence,
+            stamp=response.stamp,
+            participants=participants,
+        )
+
+
+class TranslateCallMediaSettingsChangeResult(
+    BaseTranslateMappingModel[
+        ChangeMediaSettingsResponseMappingModel,
+        CallMediaSettingsChangeResult,
+    ]
+):
+    @staticmethod
+    def translate(
+        response: ChangeMediaSettingsResponseMappingModel,
+    ) -> CallMediaSettingsChangeResult:
+        return CallMediaSettingsChangeResult(
+            sequence=response.sequence,
+            stamp=response.stamp,
+        )
+
+
+class TranslateCallDataTransmissionResult(
+    BaseTranslateMappingModel[
+        TransmitDataResponseMappingModel,
+        CallDataTransmissionResult,
+    ]
+):
+    @staticmethod
+    def translate(
+        response: TransmitDataResponseMappingModel,
+    ) -> CallDataTransmissionResult:
+        return CallDataTransmissionResult(
+            sequence=response.sequence,
+            stamp=response.stamp,
+        )
+
+
+class TranslateCallCustomDataResult(
+    BaseTranslateMappingModel[CustomDataResponseMappingModel, CallCustomDataResult]
+):
+    @staticmethod
+    def translate(response: CustomDataResponseMappingModel) -> CallCustomDataResult:
+        return CallCustomDataResult(
+            sequence=response.sequence,
+            stamp=response.stamp,
+        )
+
+
+class TranslateCallDisplayLayoutResult(
+    BaseTranslateMappingModel[
+        UpdateDisplayLayoutResponseMappingModel,
+        CallDisplayLayoutResult,
+    ]
+):
+    @staticmethod
+    def translate(
+        response: UpdateDisplayLayoutResponseMappingModel,
+    ) -> CallDisplayLayoutResult:
+        return CallDisplayLayoutResult(
+            sequence=response.sequence,
+            stamp=response.stamp,
+        )
+
+
+class TranslateCallMediaSettings(
+    BaseTranslateMappingModel[CallMediaSettingsMappingModel, CallMediaSettings]
+):
+    @staticmethod
+    def translate(settings: CallMediaSettingsMappingModel) -> CallMediaSettings:
+        return CallMediaSettings(
+            is_audio_enabled=settings.is_audio_enabled,
+            is_video_enabled=settings.is_video_enabled,
+            is_screen_sharing_enabled=settings.is_screen_sharing_enabled,
+            is_fast_screen_sharing_enabled=settings.is_fast_screen_sharing_enabled,
+            is_audio_sharing_enabled=settings.is_audio_sharing_enabled,
+            is_animoji_enabled=settings.is_animoji_enabled,
+        )
+
+
+class TranslateCallPeer(BaseTranslateMappingModel[CallPeerMappingModel, CallPeer]):
+    @staticmethod
+    def translate(peer: CallPeerMappingModel) -> CallPeer:
+        return CallPeer(id=peer.id, type=peer.type)
+
+
+class TranslateCallConnectionIceServer(
+    BaseTranslateMappingModel[CallIceServerMappingModel, CallIceServer]
+):
+    @staticmethod
+    def translate(server: CallIceServerMappingModel) -> CallIceServer:
+        return CallIceServer(urls=server.urls)
+
+
+class TranslateCallConnectionTurnServer(
+    BaseTranslateMappingModel[CallTurnServerMappingModel, CallTurnServer]
+):
+    @staticmethod
+    def translate(server: CallTurnServerMappingModel) -> CallTurnServer:
+        return CallTurnServer(
+            urls=server.urls,
+            username=server.username,
+            credential=server.credential,
+        )
+
+
+class TranslateCallConversationParams(
+    BaseTranslateMappingModel[
+        CallConversationParamsMappingModel,
+        CallConversationParams,
+    ]
+):
+    @staticmethod
+    def translate(
+        params: CallConversationParamsMappingModel,
+    ) -> CallConversationParams:
+        return CallConversationParams(
+            turn=(
+                TranslateCallConnectionTurnServer.translate(params.turn)
+                if params.turn is not None
+                else None
+            ),
+            stun=(
+                TranslateCallConnectionIceServer.translate(params.stun)
+                if params.stun is not None
+                else None
+            ),
+            server_time=params.server_time,
+            activity_timeout=params.activity_timeout,
+        )
+
+
+class TranslateCallMediaModifiers(
+    BaseTranslateMappingModel[
+        CallMediaModifiersMappingModel,
+        CallMediaModifiers,
+    ]
+):
+    @staticmethod
+    def translate(modifiers: CallMediaModifiersMappingModel) -> CallMediaModifiers:
+        return CallMediaModifiers(
+            denoise=modifiers.denoise,
+            denoise_ann=modifiers.denoise_ann,
+        )
+
+
+class TranslateCallVideoSettings(
+    BaseTranslateMappingModel[CallVideoSettingsMappingModel, CallVideoSettings]
+):
+    @staticmethod
+    def translate(settings: CallVideoSettingsMappingModel) -> CallVideoSettings:
+        return CallVideoSettings(
+            max_dimension=settings.max_dimension,
+            max_bitrate_k=settings.max_bitrate_k,
+            max_framerate=settings.max_framerate,
+            degradation_preference=settings.degradation_preference,
+        )
+
+
+class TranslateCallNetworkThreshold(
+    BaseTranslateMappingModel[
+        CallNetworkThresholdMappingModel,
+        CallNetworkThreshold,
+    ]
+):
+    @staticmethod
+    def translate(
+        threshold: CallNetworkThresholdMappingModel,
+    ) -> CallNetworkThreshold:
+        return CallNetworkThreshold(rtt=threshold.rtt, loss=threshold.loss)
+
+
+class TranslateCallNetworkSettings(
+    BaseTranslateMappingModel[
+        CallNetworkSettingsMappingModel,
+        CallNetworkSettings,
+    ]
+):
+    @staticmethod
+    def translate(settings: CallNetworkSettingsMappingModel) -> CallNetworkSettings:
+        return CallNetworkSettings(
+            bad_net=(
+                TranslateCallNetworkThreshold.translate(settings.bad_net)
+                if settings.bad_net is not None
+                else None
+            ),
+            good_net=(
+                TranslateCallNetworkThreshold.translate(settings.good_net)
+                if settings.good_net is not None
+                else None
+            ),
+            data=dict(settings.model_extra or {}),
+        )
+
+
+class TranslateCallMarker(
+    BaseTranslateMappingModel[CallMarkerMappingModel, CallMarker]
+):
+    @staticmethod
+    def translate(marker: CallMarkerMappingModel) -> CallMarker:
+        return CallMarker(rank=marker.rank, ts=marker.ts)
+
+
+class TranslateCallConversationState(
+    BaseTranslateMappingModel[
+        CallConversationStateMappingModel,
+        CallConversationState,
+    ]
+):
+    @staticmethod
+    def translate(
+        conversation: CallConversationStateMappingModel,
+    ) -> CallConversationState:
+        return CallConversationState(
+            id=conversation.id,
+            state=conversation.state,
+            topology=conversation.topology,
+            participants=[
+                TranslateCallParticipant.translate(participant)
+                for participant in conversation.participants
+            ],
+            participants_limit=conversation.participants_limit,
+            features=conversation.features,
+            features_per_role=conversation.features_per_role,
+            options=conversation.options,
+            client_type=conversation.client_type,
+            hand_count=conversation.hand_count,
+        )
+
+
+class TranslateCallConnectionUpdate(
+    BaseTranslateMappingModel[
+        CallConnectionUpdateMappingModel,
+        CallConnectionUpdate,
+    ]
+):
+    @staticmethod
+    def translate(update: CallConnectionUpdateMappingModel) -> CallConnectionUpdate:
+        return CallConnectionUpdate(
+            stamp=update.stamp,
+            peer=(
+                TranslateCallPeer.translate(update.peer_id)
+                if update.peer_id is not None
+                else None
+            ),
+            endpoint=update.endpoint,
+            conversation_params=(
+                TranslateCallConversationParams.translate(
+                    update.conversation_params
+                )
+                if update.conversation_params is not None
+                else None
+            ),
+            conversation=(
+                TranslateCallConversationState.translate(update.conversation)
+                if update.conversation is not None
+                else None
+            ),
+            is_concurrent=update.is_concurrent,
+            media_modifiers=(
+                TranslateCallMediaModifiers.translate(update.media_modifiers)
+                if update.media_modifiers is not None
+                else None
+            ),
+            data=dict(update.model_extra or {}),
+        )
+
+
+class TranslateCallSettingsUpdate(
+    BaseTranslateMappingModel[CallSettingsUpdateMappingModel, CallSettingsUpdate]
+):
+    @staticmethod
+    def translate(update: CallSettingsUpdateMappingModel) -> CallSettingsUpdate:
+        return CallSettingsUpdate(
+            stamp=update.stamp,
+            camera=(
+                TranslateCallVideoSettings.translate(update.camera)
+                if update.camera is not None
+                else None
+            ),
+            screen_sharing=(
+                TranslateCallVideoSettings.translate(update.screen_sharing)
+                if update.screen_sharing is not None
+                else None
+            ),
+            settings=(
+                TranslateCallNetworkSettings.translate(update.settings)
+                if update.settings is not None
+                else None
+            ),
+            data=dict(update.model_extra or {}),
+        )
+
+
+class TranslateCallTransmittedDataUpdate(
+    BaseTranslateMappingModel[
+        CallTransmittedDataUpdateMappingModel,
+        CallTransmittedDataUpdate,
+    ]
+):
+    @staticmethod
+    def translate(
+        update: CallTransmittedDataUpdateMappingModel,
+    ) -> CallTransmittedDataUpdate:
+        return CallTransmittedDataUpdate(
+            stamp=update.stamp,
+            data=update.data,
+            peer=(
+                TranslateCallPeer.translate(update.peer_id)
+                if update.peer_id is not None
+                else None
+            ),
+            participant_id=update.participant_id,
+            participant_type=update.participant_type,
+        )
+
+
+class TranslateCallMediaSettingsChangedUpdate(
+    BaseTranslateMappingModel[
+        CallMediaSettingsChangedUpdateMappingModel,
+        CallMediaSettingsChangedUpdate,
+    ]
+):
+    @staticmethod
+    def translate(
+        update: CallMediaSettingsChangedUpdateMappingModel,
+    ) -> CallMediaSettingsChangedUpdate:
+        return CallMediaSettingsChangedUpdate(
+            stamp=update.stamp,
+            participant_id=update.participant_id,
+            participant_type=update.participant_type,
+            peer=(
+                TranslateCallPeer.translate(update.peer_id)
+                if update.peer_id is not None
+                else None
+            ),
+            media_settings=TranslateCallMediaSettings.translate(
+                update.media_settings
+            ),
+        )
+
+
+class TranslateCallFeatureSetChangedUpdate(
+    BaseTranslateMappingModel[
+        CallFeatureSetChangedUpdateMappingModel,
+        CallFeatureSetChangedUpdate,
+    ]
+):
+    @staticmethod
+    def translate(
+        update: CallFeatureSetChangedUpdateMappingModel,
+    ) -> CallFeatureSetChangedUpdate:
+        return CallFeatureSetChangedUpdate(
+            stamp=update.stamp,
+            features=update.features,
+        )
+
+
+class TranslateCallFeaturesPerRoleChangedUpdate(
+    BaseTranslateMappingModel[
+        CallFeaturesPerRoleChangedUpdateMappingModel,
+        CallFeaturesPerRoleChangedUpdate,
+    ]
+):
+    @staticmethod
+    def translate(
+        update: CallFeaturesPerRoleChangedUpdateMappingModel,
+    ) -> CallFeaturesPerRoleChangedUpdate:
+        return CallFeaturesPerRoleChangedUpdate(
+            stamp=update.stamp,
+            features_per_role=update.features_per_role,
+        )
+
+
+class TranslateCallPeerRegisteredUpdate(
+    BaseTranslateMappingModel[
+        CallPeerRegisteredUpdateMappingModel,
+        CallPeerRegisteredUpdate,
+    ]
+):
+    @staticmethod
+    def translate(
+        update: CallPeerRegisteredUpdateMappingModel,
+    ) -> CallPeerRegisteredUpdate:
+        return CallPeerRegisteredUpdate(
+            stamp=update.stamp,
+            participant_id=update.participant_id,
+            participant_type=update.participant_type,
+            client_type=update.client_type,
+            peer=(
+                TranslateCallPeer.translate(update.peer_id)
+                if update.peer_id is not None
+                else None
+            ),
+        )
+
+
+class TranslateCallHungUpUpdate(
+    BaseTranslateMappingModel[CallHungUpUpdateMappingModel, CallHungUpUpdate]
+):
+    @staticmethod
+    def translate(update: CallHungUpUpdateMappingModel) -> CallHungUpUpdate:
+        return CallHungUpUpdate(
+            stamp=update.stamp,
+            participant_id=update.participant_id,
+            participant_type=update.participant_type,
+            peer=(
+                TranslateCallPeer.translate(update.peer_id)
+                if update.peer_id is not None
+                else None
+            ),
+            markers={
+                name: TranslateCallMarker.translate(marker)
+                for name, marker in update.markers.items()
+            },
+            device_count=update.device_count,
+            reason=update.reason,
+            trace_id=update.trace_id,
+            data=dict(update.model_extra or {}),
+        )
+
+
+class TranslateCallConversationClosedUpdate(
+    BaseTranslateMappingModel[
+        CallConversationClosedUpdateMappingModel,
+        CallConversationClosedUpdate,
+    ]
+):
+    @staticmethod
+    def translate(
+        update: CallConversationClosedUpdateMappingModel,
+    ) -> CallConversationClosedUpdate:
+        return CallConversationClosedUpdate(
+            stamp=update.stamp,
+            reason=update.reason,
+        )
+
+
+class TranslateUnknownCallSignalingUpdate(
+    BaseTranslateMappingModel[
+        CallSignalingNotificationMappingModel,
+        UnknownCallSignalingUpdate,
+    ]
+):
+    @staticmethod
+    def translate(
+        update: CallSignalingNotificationMappingModel,
+    ) -> UnknownCallSignalingUpdate:
+        return UnknownCallSignalingUpdate(
+            kind=update.notification,
+            stamp=update.stamp,
+            data=dict(update.model_extra or {}),
+        )
+
+
+class TranslateIncomingCallSignalingConfig(
+    BaseTranslateMappingModel[
+        IncomingCallVcpMappingModel,
+        IncomingCallSignalingConfig,
+    ]
+):
+    @staticmethod
+    def translate(
+        config: IncomingCallVcpMappingModel,
+    ) -> IncomingCallSignalingConfig:
+        return IncomingCallSignalingConfig(
+            token=config.signaling_token,
+            endpoint=config.signaling_endpoint,
+            stun_server=CallIceServer(
+                urls=[config.stun_endpoint] if config.stun_endpoint else []
+            ),
+            turn_server=CallTurnServer(
+                urls=[
+                    endpoint
+                    for endpoint in (config.turn_endpoints or "").split(",")
+                    if endpoint
+                ],
+                username=config.turn_username or "",
+                credential=config.turn_password or "",
+            ),
+            source_client=config.source_client,
+            tenant_user_id=config.tenant_user_id,
+            expires_at=config.expires_at,
+            is_video=config.is_video,
+            data=dict(config.model_extra or {}),
+        )
+
+
+class TranslateIncomingCallEvent(
+    BaseTranslateMappingModel[IncomingCallUpdateMappingModel, IncomingCallEvent]
+):
+    @staticmethod
+    def translate(update: IncomingCallUpdateMappingModel) -> IncomingCallEvent:
+        return IncomingCallEvent(
+            vcp=update.vcp,
+            caller_id=update.caller_id,
+            conversation_id=update.conversation_id,
+            chat_id=update.chat_id,
+            call_type=update.call_type,
+            is_contact=update.is_contact,
+            signaling=(
+                TranslateIncomingCallSignalingConfig.translate(update.decoded_vcp)
+                if update.decoded_vcp is not None
+                else None
+            ),
+            decode_error=update.decode_error,
+            data=dict(update.model_extra or {}),
+        )
+
+
+class TranslateCallToken(
+    BaseTranslateMappingModel[GetCallsTokenResponse, CallToken]
+):
+    @staticmethod
+    def translate(response: GetCallsTokenResponse) -> CallToken:
+        return CallToken(
+            token=response.token,
+            token_lifetime_ts=response.token_lifetime_ts,
+            token_refresh_ts=response.token_refresh_ts,
+        )
+
+
+class TranslateCallChatLinkResult(
+    BaseTranslateMappingModel[LinkCallToChatResponse, CallChatLinkResult]
+):
+    @staticmethod
+    def translate(response: LinkCallToChatResponse) -> CallChatLinkResult:
+        return CallChatLinkResult(data=dict(response.model_extra or {}))
+
+
+class TranslateCallSession(
+    BaseTranslateMappingModel[CallAuthAnonymLoginResponse, CallSession]
+):
+    @staticmethod
+    def translate(response: CallAuthAnonymLoginResponse) -> CallSession:
+        return CallSession(
+            uid=response.uid,
+            session_key=response.session_key,
+            session_secret_key=response.session_secret_key,
+            api_server=response.api_server,
+            external_user_id=response.external_user_id,
+        )
+
+
+class TranslateCallIceServer(
+    BaseTranslateMappingModel[IceResponse, CallIceServer]
+):
+    @staticmethod
+    def translate(server: IceResponse) -> CallIceServer:
+        return CallIceServer(urls=server.urls)
+
+
+class TranslateCallTurnServer(
+    BaseTranslateMappingModel[TurnResponse, CallTurnServer]
+):
+    @staticmethod
+    def translate(server: TurnResponse) -> CallTurnServer:
+        return CallTurnServer(
+            urls=server.urls,
+            username=server.username,
+            credential=server.credential,
+        )
+
+
+class TranslateCallConversation(
+    BaseTranslateMappingModel[CreateConversationResponse, CallConversation]
+):
+    @staticmethod
+    def translate(response: CreateConversationResponse) -> CallConversation:
+        return CallConversation(
+            token=response.token,
+            endpoint=response.endpoint,
+            websocket_endpoint=response.wt_endpoint,
+            turn_server=TranslateCallTurnServer.translate(response.turn_server),
+            stun_server=TranslateCallIceServer.translate(response.stun_server),
+            client_type=response.client_type,
+            device_index=response.device_idx,
+            is_concurrent=response.is_concurrent,
+            p2p_forbidden=response.p2p_forbidden,
+        )
+
+
 TRANSLATE_MAPPING_MODELS: dict[
     type[CamelCaseModel] | type[Enum], type[BaseTranslateMappingModel[Any, Any]]
 ] = {
@@ -667,6 +1405,51 @@ TRANSLATE_MAPPING_MODELS: dict[
     PollStateMappingModel: TranslatePollState,
     PollVoteMappingModel: TranslatePollVote,
     PollMappingModel: TranslatePoll,
+    CallExternalIdMappingModel: TranslateCallExternalId,
+    CallParticipantMappingModel: TranslateCallParticipant,
+    CallRoomMappingModel: TranslateCallRoom,
+    GetCallRoomsResponseMappingModel: TranslateCallRooms,
+    AcceptCallResponseMappingModel: TranslateCallAcceptResult,
+    ChangeMediaSettingsResponseMappingModel: (
+        TranslateCallMediaSettingsChangeResult
+    ),
+    TransmitDataResponseMappingModel: TranslateCallDataTransmissionResult,
+    CustomDataResponseMappingModel: TranslateCallCustomDataResult,
+    UpdateDisplayLayoutResponseMappingModel: TranslateCallDisplayLayoutResult,
+    CallMediaSettingsMappingModel: TranslateCallMediaSettings,
+    CallPeerMappingModel: TranslateCallPeer,
+    CallIceServerMappingModel: TranslateCallConnectionIceServer,
+    CallTurnServerMappingModel: TranslateCallConnectionTurnServer,
+    CallConversationParamsMappingModel: TranslateCallConversationParams,
+    CallMediaModifiersMappingModel: TranslateCallMediaModifiers,
+    CallVideoSettingsMappingModel: TranslateCallVideoSettings,
+    CallNetworkThresholdMappingModel: TranslateCallNetworkThreshold,
+    CallNetworkSettingsMappingModel: TranslateCallNetworkSettings,
+    CallMarkerMappingModel: TranslateCallMarker,
+    CallConversationStateMappingModel: TranslateCallConversationState,
+    CallConnectionUpdateMappingModel: TranslateCallConnectionUpdate,
+    CallSettingsUpdateMappingModel: TranslateCallSettingsUpdate,
+    CallTransmittedDataUpdateMappingModel: TranslateCallTransmittedDataUpdate,
+    CallMediaSettingsChangedUpdateMappingModel: (
+        TranslateCallMediaSettingsChangedUpdate
+    ),
+    CallFeatureSetChangedUpdateMappingModel: TranslateCallFeatureSetChangedUpdate,
+    CallFeaturesPerRoleChangedUpdateMappingModel: (
+        TranslateCallFeaturesPerRoleChangedUpdate
+    ),
+    CallPeerRegisteredUpdateMappingModel: TranslateCallPeerRegisteredUpdate,
+    CallHungUpUpdateMappingModel: TranslateCallHungUpUpdate,
+    CallConversationClosedUpdateMappingModel: TranslateCallConversationClosedUpdate,
+    CallSignalingNotificationMappingModel: TranslateUnknownCallSignalingUpdate,
+    GetCallsTokenResponse: TranslateCallToken,
+    LinkCallToChatResponse: TranslateCallChatLinkResult,
+    CallAuthAnonymLoginResponse: TranslateCallSession,
+    IceResponse: TranslateCallIceServer,
+    StunResponse: TranslateCallIceServer,
+    TurnResponse: TranslateCallTurnServer,
+    CreateConversationResponse: TranslateCallConversation,
+    IncomingCallVcpMappingModel: TranslateIncomingCallSignalingConfig,
+    IncomingCallUpdateMappingModel: TranslateIncomingCallEvent,
 }
 
 
@@ -694,3 +1477,4 @@ def translate_models(
     )
 
     return translated_obj
+# ruff: noqa: N999

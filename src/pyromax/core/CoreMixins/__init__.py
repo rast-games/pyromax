@@ -2,11 +2,12 @@ from typing import Protocol
 
 from ...mixins import AsyncConstructorMeta
 from .Auth import AuthMixin
+from .Calls import CallsMixin
 from .Chat import ChatMixin
-from .User import UserMixin
-from .File import FileMixin
 from .Contacts import ContactsMixin
+from .File import FileMixin
 from .Message import MessageMixin
+from .User import UserMixin
 
 
 class AsyncConstructorProtocolMeta(type(Protocol), AsyncConstructorMeta):  # type: ignore[misc]
@@ -15,6 +16,7 @@ class AsyncConstructorProtocolMeta(type(Protocol), AsyncConstructorMeta):  # typ
 
 class FullMixin(
     AuthMixin,
+    CallsMixin,
     MessageMixin,
     ChatMixin,
     UserMixin,
@@ -25,6 +27,7 @@ class FullMixin(
 
 
 __all__ = [
-    "FullMixin",
     "AsyncConstructorProtocolMeta",
+    "CallsMixin",
+    "FullMixin",
 ]

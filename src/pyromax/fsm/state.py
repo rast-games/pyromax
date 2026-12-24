@@ -1,7 +1,6 @@
-from collections.abc import Iterator
 import inspect
-from typing import no_type_check, Any
-
+from collections.abc import Iterator
+from typing import Any, no_type_check
 
 from ..dispatcher.event import MaxObject
 from ..models import DataDict
@@ -69,7 +68,7 @@ class State:
         """
         if not issubclass(group, StatesGroup):
             msg = "Group must be subclass of StatesGroup"
-            raise ValueError(msg)
+            raise ValueError(msg)  # noqa: TRY004 - preserve public exception type
         self._group = group
 
     def __set_name__(self, owner: "type[StatesGroup]", name: str) -> None:

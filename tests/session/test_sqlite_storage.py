@@ -2,10 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from pyromax.models.Session import SessionInfo, SessionKey
 from pyromax.models.enum import DeviceType
+from pyromax.models.Session import SessionInfo, SessionKey
 from pyromax.session.aiosqlite import AioSqLiteSessionStorage
-
 
 pytestmark = pytest.mark.integration
 

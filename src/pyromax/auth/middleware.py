@@ -1,5 +1,5 @@
-from collections.abc import Callable, Awaitable
 from abc import abstractmethod
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from ..dispatcher.middlewares.base import AbstractMiddleware

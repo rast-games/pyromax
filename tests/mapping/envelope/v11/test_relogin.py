@@ -5,8 +5,8 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 from pyromax.exceptions import MapperApiError, NeedReloginMapperError
-from pyromax.mapping.envelope.v11.LifecycleManager import LifecycleManager
 from pyromax.mapping.envelope.v11.constants import ErrorCode
+from pyromax.mapping.envelope.v11.LifecycleManager import LifecycleManager
 from pyromax.mapping.envelope.v11.mixins.auth import AuthMixin
 from pyromax.models import SyncOverrides, SyncState
 
@@ -129,13 +129,14 @@ class ReloginTest(unittest.IsolatedAsyncioTestCase):
                     )
                     _logger = logging.getLogger("ReloginTest")
 
-                    def __init__(self) -> None:
-                        self.max_api = max_api
+                    def __init__(self, client, error: Exception) -> None:
+                        self.max_api = client
+                        self.error = error
 
                     async def send_raw(self, **kwargs: object) -> None:
-                        raise api_error
+                        raise self.error
 
-                target = AuthTarget()
+                target = AuthTarget(max_api, api_error)
 
                 with self.assertRaisesRegex(
                     NeedReloginMapperError,

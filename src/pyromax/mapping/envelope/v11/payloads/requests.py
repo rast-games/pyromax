@@ -4,24 +4,25 @@ from typing import Any, Literal
 
 from pydantic import Field
 
-from .shared import CamelCaseModel, PollAnswerMappingModel
 from .models import (
-    BaseUserAgentMappingModel,
-    MessageMappingModel,
-    WebUserAgentMappingModel,
     AppUserAgentMappingModel,
-    MobileUserAgentMappingModel,
-    VideoMappingModel,
-    PhotoMappingModel,
-    FileMappingModel,
-    ShareMappingModel,
-    CreateGroupMessageMappingModel,
+    BaseUserAgentMappingModel,
+    CallSessionData,
     ChangeGroupSettingsMappingModel,
-    ChannelCommentsMappingModel,
-    TwoFactorActionMappingModel,
     ChangeProfileSettingsMappingModel,
+    ChannelCommentsMappingModel,
+    CreateGroupMessageMappingModel,
+    FileMappingModel,
+    MessageMappingModel,
+    MobileUserAgentMappingModel,
+    PhotoMappingModel,
+    ShareMappingModel,
     TelemetryEventMappingModel,
+    TwoFactorActionMappingModel,
+    VideoMappingModel,
+    WebUserAgentMappingModel,
 )
+from .shared import CamelCaseModel, PollAnswerMappingModel
 
 
 class BaseUserAgentRequest(CamelCaseModel):
@@ -137,7 +138,7 @@ class EditMessageRequest(CamelCaseModel):
         | FileMappingModel
         | ShareMappingModel
         | Any
-    ] = []
+    ] = Field(default_factory=list)
 
 
 class EditCommentRequest(EditMessageRequest):
@@ -355,6 +356,32 @@ class ContactActionRequest(CamelCaseModel):
 
 class ImportContactsRequest(CamelCaseModel):
     contact_list: dict[str, ContactRequest]  # phone -> contact payload
+
+
+class LinkCallToChat(CamelCaseModel):
+    chat_id: int
+    conversation_id: str
+    is_video: bool
+    internal_params: str = ""
+
+
+class DefaultCallApiRequest(CamelCaseModel):
+    method: str
+    format: str = "JSON"
+    application_key: str
+
+
+class CallAuthAnonymLoginRequest(CamelCaseModel):
+    session_data: CallSessionData
+
+
+class CreateConversationRequest(CamelCaseModel):
+    session_key: str
+    conversation_id: str
+    external_ids: str
+    is_video: bool
+    protocol_version: str
+    payload: dict[str, Any]
 
 
 # --- Files Requests ---

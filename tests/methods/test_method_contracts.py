@@ -1,30 +1,51 @@
 import unittest
 
+from pyromax.methods.AddCommentReaction import AddCommentReactionMethod
 from pyromax.methods.AddReaction import AddReactionMethod
+from pyromax.methods.BlockCommentAuthor import BlockCommentAuthorMethod
+from pyromax.methods.Calls import GetCallRoomsMethod
 from pyromax.methods.ChangePassword import ChangePasswordMethod
 from pyromax.methods.CreateFolder import CreateFolderMethod
-from pyromax.methods.DeleteMessages import DeleteMessagesMethod
-from pyromax.methods.ReadMessage import ReadMessageMethod
-from pyromax.methods.SendMessage import SendMessageMethod
-from pyromax.methods.SetPresence import SetPresenceMethod
-from pyromax.methods.AddCommentReaction import AddCommentReactionMethod
 from pyromax.methods.DeleteComment import DeleteCommentMethod
+from pyromax.methods.DeleteMessages import DeleteMessagesMethod
+from pyromax.methods.DeleteUserComments import DeleteUserCommentsMethod
 from pyromax.methods.EditComment import EditCommentMethod
 from pyromax.methods.FetchComments import FetchCommentsMethod
-from pyromax.methods.SendComment import SendCommentMethod
-from pyromax.methods.SetChannelComments import SetChannelCommentsMethod
-from pyromax.methods.BlockCommentAuthor import BlockCommentAuthorMethod
-from pyromax.methods.DeleteUserComments import DeleteUserCommentsMethod
 from pyromax.methods.GetComment import GetCommentMethod
 from pyromax.methods.GetComments import GetCommentsMethod
 from pyromax.methods.GetCommentsInfo import GetCommentsInfoMethod
+from pyromax.methods.ReadMessage import ReadMessageMethod
 from pyromax.methods.RemoveCommentReaction import RemoveCommentReactionMethod
+from pyromax.methods.SendComment import SendCommentMethod
+from pyromax.methods.SendMessage import SendMessageMethod
+from pyromax.methods.SetChannelComments import SetChannelCommentsMethod
+from pyromax.methods.SetPresence import SetPresenceMethod
 from pyromax.methods.SubscribeComments import SubscribeCommentsMethod
-
+from pyromax.models import Call
 from tests.helpers.fakes import FakeApi
 
 
 class MethodContractTest(unittest.IsolatedAsyncioTestCase):
+    async def test_call_method_forwards_call_to_mapper(self) -> None:
+        marker = object()
+        call = Call(external_ids=[], chat_id=1)
+        api = FakeApi(marker)
+        method = GetCallRoomsMethod().as_(api)  # type: ignore[arg-type]
+
+        self.assertIs(
+            await method(call, with_participants=True, timeout=3),
+            marker,
+        )
+        self.assertEqual(api.mapper.calls[0].method, GetCallRoomsMethod)
+        self.assertEqual(
+            api.mapper.calls[0].kwargs,
+            {
+                "call": call,
+                "with_participants": True,
+                "timeout": 3,
+            },
+        )
+
     async def test_unbound_methods_fail_before_mapper_access(self) -> None:
         cases = [
             (AddReactionMethod(), (1, 2, "like"), {}),
@@ -33,9 +54,11 @@ class MethodContractTest(unittest.IsolatedAsyncioTestCase):
             (SendMessageMethod(), (), {"chat_id": 1, "text": "hello"}),
         ]
         for method, args, kwargs in cases:
-            with self.subTest(method=type(method).__name__):
-                with self.assertRaisesRegex(RuntimeError, "not bound"):
-                    await method(*args, **kwargs)
+            with (
+                self.subTest(method=type(method).__name__),
+                self.assertRaisesRegex(RuntimeError, "not bound"),
+            ):
+                await method(*args, **kwargs)
 
     async def test_call_method_delegates_exact_public_arguments(self) -> None:
         cases = [
@@ -221,21 +244,17 @@ class MethodContractTest(unittest.IsolatedAsyncioTestCase):
         method = SendMessageMethod().as_(api)  # type: ignore[arg-type]
 
         self.assertIs(await method(chat_id=4, text="hello", custom=True), marker)
+        self.assertIs(api.mapper.calls[0].method, SendMessageMethod)
         self.assertEqual(
-            api.mapper.direct_calls,
-            [
-                (
-                    "send_message",
-                    {
-                        "chat_id": 4,
-                        "text": "hello",
-                        "attaches": [],
-                        "notify": True,
-                        "send_at": None,
-                        "custom": True,
-                    },
-                )
-            ],
+            api.mapper.calls[0].kwargs,
+            {
+                "chat_id": 4,
+                "text": "hello",
+                "attaches": [],
+                "notify": True,
+                "send_at": None,
+                "custom": True,
+            },
         )
 
     async def test_send_message_forwards_send_at(self) -> None:
@@ -247,7 +266,4 @@ class MethodContractTest(unittest.IsolatedAsyncioTestCase):
             await method(chat_id=4, text="later", send_at=1_800_000_000),
             marker,
         )
-        self.assertEqual(
-            api.mapper.direct_calls[0][1]["send_at"],
-            1_800_000_000,
-        )
+        self.assertEqual(api.mapper.calls[0].kwargs["send_at"], 1_800_000_000)

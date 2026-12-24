@@ -12,3 +12,4 @@ class CommentsInfoUpdate(BaseMaxObject):
 
     post_id: int
     comments_info: CommentsInfo | None
+# ruff: noqa: N999

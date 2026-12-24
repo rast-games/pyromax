@@ -16,3 +16,4 @@ class UpdateTranslationFailure:
     """Translation failure exposed to raw update middlewares through data."""
 
     exception: Exception
+# ruff: noqa: N999

@@ -42,3 +42,4 @@ class SendingTransportError(BaseTransportError):
 #
 # class SocketTransportSendError(SocketTransportError, SendingTransportError):
 #     """Raised when the socket transport cannot send data."""
+# ruff: noqa: N999

@@ -1,15 +1,15 @@
 from __future__ import annotations
+
 from typing import TYPE_CHECKING, Any
 
-from ......utils import Backoff
 from ......exceptions import MapperApiError
-from .base import LoginBuildInMappingMethod
+from ......utils import Backoff
 from ...payloads.responses import ChoiceLoginVariantResponse
-
+from .base import LoginBuildInMappingMethod
 
 if TYPE_CHECKING:
-    from ...Mapper import Mapper
     from ......models import RegistrationConfig
+    from ...Mapper import Mapper
 
 
 class SocketLoginBuildInMappingMethod(LoginBuildInMappingMethod):

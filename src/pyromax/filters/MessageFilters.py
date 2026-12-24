@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
-from typing import Any, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from .base import Filter
 from ..models import Message
+from .base import Filter
 
 if TYPE_CHECKING:
     from .. import MaxApi
@@ -33,10 +33,10 @@ class FromMeFilter(Filter):
         :rtype: bool | dict[str, Any]
         """
         if not max_api:
-            self._logger.warn("Required argument(max_api) not provided")
-        if max_api.id == msg.sender_id:
-            return True
-        return False
+            self._logger.warning("Required argument(max_api) not provided")
+        return max_api.id == msg.sender_id
+
+
 
 
 class ReplyToMessageFilter(Filter):
@@ -62,10 +62,10 @@ class ReplyToMessageFilter(Filter):
         if not message.link:
             return False
 
-        if message.link.type != "REPLY":
-            return False
+        return message.link.type == "REPLY"
 
-        return True
+
+
 
 
 class MessageForwardFromFilter(Filter):
@@ -91,10 +91,10 @@ class MessageForwardFromFilter(Filter):
         if not message.link:
             return False
 
-        if message.link.type != "FORWARD":
-            return False
+        return message.link.type == "FORWARD"
 
-        return True
+
+
 
 
 class MessageRemovedFilter(Filter):
@@ -117,9 +117,9 @@ class MessageRemovedFilter(Filter):
         :returns: The resulting bool | dict[str, Any] value.
         :rtype: bool | dict[str, Any]
         """
-        if message.status == "REMOVED":
-            return True
-        return False
+        return message.status == "REMOVED"
+
+
 
 
 class FromChatFilter(Filter):
@@ -177,3 +177,4 @@ class HaveAttachFilter(Filter):
         :rtype: bool | dict[str, Any]
         """
         return bool(msg.attaches)
+# ruff: noqa: N999

@@ -1,7 +1,5 @@
-from typing import cast
-
-from .Base import BaseMaxApiMethod
 from ..models.Contact import Contact
+from .Base import BaseMaxApiMethod
 
 
 class GetUsersMethod(BaseMaxApiMethod[list[Contact]]):
@@ -16,10 +14,8 @@ class GetUsersMethod(BaseMaxApiMethod[list[Contact]]):
         """
         if not self._max_api:
             raise RuntimeError("GetUser method not bound to MaxApi instance")
-        return cast(
-            list[Contact],
-            await self._max_api.mapper.call_method(
-                type(self),
-                user_ids=user_ids,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            user_ids=user_ids,
         )
+# ruff: noqa: N999

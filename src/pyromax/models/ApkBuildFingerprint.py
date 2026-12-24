@@ -12,3 +12,4 @@ class ApkBuildFingerprint(BaseModel):
     so_meta_sha256_arm64_v8a: str | None = None
     so_meta_sha256: dict[str, str]
     build_number: int
+# ruff: noqa: N999

@@ -1,15 +1,15 @@
 from uuid import uuid4
 
-from .base import BaseMethod, Envelope, Cmd, Opcode
+from ...payloads.models import ChangeProfileSettingsMappingModel
 from ...payloads.requests import (
     ChangeProfileRequest,
+    ChangeProfileSettingsRequest,
     CreateFolderRequest,
+    DeleteFoldersRequest,
     GetFoldersRequest,
     UpdateFolderRequest,
-    DeleteFoldersRequest,
-    ChangeProfileSettingsRequest,
 )
-from ...payloads.models import ChangeProfileSettingsMappingModel
+from .base import BaseMethod, Cmd, Envelope, Opcode
 
 
 class ChangeProfileMethod(BaseMethod):
@@ -166,11 +166,11 @@ class ChangeProfileSettingsMethod(BaseMethod):
 
 __all__ = [
     "ChangeProfileMethod",
-    "CreateFolderMethod",
-    "GetFoldersMethod",
-    "UpdateFolderMethod",
-    "DeleteFoldersMethod",
-    "CloseAllSessionsMethod",
-    "LogoutMethod",
     "ChangeProfileSettingsMethod",
+    "CloseAllSessionsMethod",
+    "CreateFolderMethod",
+    "DeleteFoldersMethod",
+    "GetFoldersMethod",
+    "LogoutMethod",
+    "UpdateFolderMethod",
 ]

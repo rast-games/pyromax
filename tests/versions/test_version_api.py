@@ -10,14 +10,14 @@ from pyromax.config import (
     ExtraConfig,
     WebEnvelopeMappingUserAgentConfigV11,
 )
-from pyromax.models import ApkBuildFingerprint, DeviceType
+from pyromax.exceptions import VersionAlreadyExistsError, VersionNotFoundError
 from pyromax.mapping.envelope.v11.payloads.models import (
     AppUserAgentMappingModel,
     MobileUserAgentMappingModel,
     WebUserAgentMappingModel,
 )
+from pyromax.models import ApkBuildFingerprint, DeviceType
 from pyromax.utils.fingerpint import FingerprintGenerator
-from pyromax.exceptions import VersionAlreadyExistsError, VersionNotFoundError
 
 
 class VersionApiTest(unittest.IsolatedAsyncioTestCase):
@@ -158,7 +158,7 @@ class VersionApiTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(config.app_version, "web-version")
         self.assertIsNone(config.app_fingerprint)
         self.assertEqual(
-            getattr(config.mapper.user_agent_config, "app_version"),
+            config.mapper.user_agent_config.app_version,
             "web-version",
         )
 
@@ -177,7 +177,7 @@ class VersionApiTest(unittest.IsolatedAsyncioTestCase):
         load.assert_not_awaited()
         self.assertIsNone(config.app_fingerprint)
         self.assertEqual(
-            getattr(config.mapper.user_agent_config, "app_version"),
+            config.mapper.user_agent_config.app_version,
             "desktop-version",
         )
 
@@ -203,11 +203,11 @@ class VersionApiTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(config.app_version, "explicit-version")
         self.assertIs(config.app_fingerprint, catalog_fingerprint)
         self.assertEqual(
-            getattr(config.mapper.user_agent_config, "app_version"),
+            config.mapper.user_agent_config.app_version,
             "explicit-version",
         )
         self.assertEqual(
-            getattr(config.mapper.user_agent_config, "build_number"),
+            config.mapper.user_agent_config.build_number,
             200,
         )
 
@@ -228,11 +228,11 @@ class VersionApiTest(unittest.IsolatedAsyncioTestCase):
         load.assert_not_awaited()
         self.assertIs(config.app_fingerprint, explicit_fingerprint)
         self.assertEqual(
-            getattr(config.mapper.user_agent_config, "app_version"),
+            config.mapper.user_agent_config.app_version,
             "explicit-version",
         )
         self.assertEqual(
-            getattr(config.mapper.user_agent_config, "build_number"),
+            config.mapper.user_agent_config.build_number,
             300,
         )
 
@@ -260,7 +260,7 @@ class VersionApiTest(unittest.IsolatedAsyncioTestCase):
 
         self.assertIsNone(config.app_fingerprint)
         self.assertEqual(
-            getattr(config.mapper.user_agent_config, "app_version"),
+            config.mapper.user_agent_config.app_version,
             "missing",
         )
 

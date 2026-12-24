@@ -1,7 +1,5 @@
-from typing import cast
-
-from .Base import BaseMaxApiMethod
 from ..models.Contact import Contact
+from .Base import BaseMaxApiMethod
 
 
 class AddContactMethod(BaseMaxApiMethod[Contact]):
@@ -16,10 +14,8 @@ class AddContactMethod(BaseMaxApiMethod[Contact]):
         """
         if not self._max_api:
             raise RuntimeError("AddContact method not bound to MaxApi instance")
-        return cast(
-            Contact,
-            await self._max_api.mapper.call_method(
-                type(self),
-                contact_id=contact_id,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            contact_id=contact_id,
         )
+# ruff: noqa: N999

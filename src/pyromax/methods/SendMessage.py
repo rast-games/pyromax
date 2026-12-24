@@ -1,15 +1,16 @@
 from __future__ import annotations
-from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, Any, Optional
 
-from .Base import BaseMaxApiMethod
+from datetime import datetime, timedelta
+from typing import TYPE_CHECKING, Any
+
 from ..models.Message import Message
+from .Base import BaseMaxApiMethod
 
 if TYPE_CHECKING:
     from ..models import BaseFileAttachment
 
 
-class SendMessageMethod(BaseMaxApiMethod[Optional[Message]]):
+class SendMessageMethod(BaseMaxApiMethod[Message | None]):
     async def __call__(
         self,
         *,
@@ -44,7 +45,8 @@ class SendMessageMethod(BaseMaxApiMethod[Optional[Message]]):
 
         if not self._max_api:
             raise RuntimeError("SendMessage method not bound to MaxApi instance")
-        return await self._max_api.mapper.send_message(
+        return await self._max_api.mapper.call_method(
+            type(self),
             chat_id=chat_id,
             text=text,
             attaches=attaches,
@@ -52,11 +54,4 @@ class SendMessageMethod(BaseMaxApiMethod[Optional[Message]]):
             send_at=send_at,
             **kwargs,
         )
-
-        # return await self._max_api.mapper.call_method(
-        #     type(self),
-        #     chat_id=chat_id,
-        #     text=text,
-        #     attaches=attaches,
-        #     **kwargs,
-        # )
+# ruff: noqa: N999

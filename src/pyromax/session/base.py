@@ -1,12 +1,8 @@
 from __future__ import annotations
 
 from abc import ABC
-from typing import TYPE_CHECKING
 
 from ..models import SessionInfo, SessionKey
-
-if TYPE_CHECKING:
-    pass
 
 
 class BaseSessionStorage(ABC):

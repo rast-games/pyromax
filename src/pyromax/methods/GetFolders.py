@@ -1,7 +1,5 @@
-from typing import cast
-
-from .Base import BaseMaxApiMethod
 from ..models import FolderList
+from .Base import BaseMaxApiMethod
 
 
 class GetFoldersMethod(BaseMaxApiMethod[FolderList]):
@@ -17,10 +15,8 @@ class GetFoldersMethod(BaseMaxApiMethod[FolderList]):
         if not self._max_api:
             raise RuntimeError("GetFolders method not bound to MaxApi instance")
 
-        return cast(
-            FolderList,
-            await self._max_api.mapper.call_method(
-                type(self),
-                folder_sync=folder_sync,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            folder_sync=folder_sync,
         )
+# ruff: noqa: N999

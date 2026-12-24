@@ -1,7 +1,5 @@
-from typing import cast
-
-from .Base import BaseMaxApiMethod
 from ..models.Member import Member
+from .Base import BaseMaxApiMethod
 
 
 class GetJoinRequestsMethod(BaseMaxApiMethod[list[Member]]):
@@ -19,11 +17,9 @@ class GetJoinRequestsMethod(BaseMaxApiMethod[list[Member]]):
         if not self._max_api:
             raise RuntimeError("GetJoinRequests method not bound to MaxApi instance")
 
-        return cast(
-            list[Member],
-            await self._max_api.mapper.call_method(
-                type(self),
-                chat_id=chat_id,
-                count=count,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            chat_id=chat_id,
+            count=count,
         )
+# ruff: noqa: N999

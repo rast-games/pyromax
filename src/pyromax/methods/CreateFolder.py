@@ -1,11 +1,10 @@
-from typing import cast, Any
+from typing import Any
 
-from .Base import BaseMaxApiMethod
 from ..models.Folder import FolderUpdate
+from .Base import BaseMaxApiMethod
 
 
 class CreateFolderMethod(BaseMaxApiMethod[FolderUpdate]):
-
     async def __call__(
         self,
         title: str,
@@ -30,13 +29,11 @@ class CreateFolderMethod(BaseMaxApiMethod[FolderUpdate]):
         if not self._max_api:
             raise RuntimeError("CreateFolder method not bound to MaxApi instance")
 
-        return cast(
-            FolderUpdate,
-            await self._max_api.mapper.call_method(
-                type(self),
-                title=title,
-                chat_include=chat_include,
-                filters=filters,
-                folder_id=folder_id,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            title=title,
+            chat_include=chat_include,
+            filters=filters,
+            folder_id=folder_id,
         )
+# ruff: noqa: N999

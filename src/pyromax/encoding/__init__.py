@@ -4,16 +4,16 @@ from .base import (
     DictAndBytesEncoding,
     SocketEncoding,
 )
-from .NoEncoding import NoEncoding
-from .MsgPack import MsgPackDictEncoding
 from .JsonEncoding import JsonEncoding
+from .MsgPack import MsgPackDictEncoding
+from .NoEncoding import NoEncoding
 
 __all__ = [
     "BaseEncoding",
     "BaseSymmetricEncoding",
     "DictAndBytesEncoding",
-    "SocketEncoding",
     "JsonEncoding",
-    "NoEncoding",
     "MsgPackDictEncoding",
+    "NoEncoding",
+    "SocketEncoding",
 ]

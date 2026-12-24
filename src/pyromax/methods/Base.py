@@ -1,24 +1,24 @@
 import abc
-from typing import TypeVar, Generic, Any
+from typing import Any, Generic, TypeVar
 
 from pydantic import BaseModel
 
 from ..core.MaxApiContextController import ContextController
 
-T = TypeVar("T", bound=Any)
+T = TypeVar("T")
 
 
-class BaseMaxApiMethod(ContextController, BaseModel, Generic[T], abc.ABC):
+class BaseMaxApiMethod(ContextController, BaseModel, abc.ABC, Generic[T]):
 
     @abc.abstractmethod
-    async def __call__(self, *args: Any, **kwargs: Any) -> T | Any:
+    async def __call__(self, *args: Any, **kwargs: Any) -> T:
         """Execute the base max api MAX API method.
 
         :param args: Positional arguments forwarded to the wrapped callable.
         :type args: Any
         :param kwargs: Keyword arguments forwarded to the wrapped callable.
         :type kwargs: Any
-        :returns: The resulting T | Any value.
-        :rtype: T | Any
+        :returns: The method result.
+        :rtype: T
         """
-        pass
+# ruff: noqa: N999

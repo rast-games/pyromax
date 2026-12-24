@@ -2,26 +2,27 @@ from __future__ import annotations
 
 from abc import abstractmethod
 from collections.abc import Awaitable, Iterable
-from typing import Any, TYPE_CHECKING, Generic
+from typing import TYPE_CHECKING, Any, Generic
+
 from typing_extensions import TypeVar
 
 from ...mixins import AsyncInitializerMixin
 from .request_response import Request, Response
 
 if TYPE_CHECKING:
-    from .methods import BaseMaxProtocolMethod
-    from ...transport import BaseTransport
-    from ...encoding import BaseEncoding
     from ...config import ExtraConfig
+    from ...encoding import BaseEncoding
+    from ...transport import BaseTransport
+    from .methods import BaseMaxProtocolMethod
 
-RequestType = TypeVar("RequestType", bound=Request[Any], contravariant=True)
-ResponseType = TypeVar("ResponseType", bound=Response, covariant=True)
+RequestType_contra = TypeVar("RequestType_contra", bound=Request[Any], contravariant=True)
+ResponseType_co = TypeVar("ResponseType_co", bound=Response, covariant=True)
 
 TRANSPORT_TYPE = TypeVar("TRANSPORT_TYPE", bound="BaseTransport[Any]", default=Any)
 
 
 class BaseMaxProtocol(
-    AsyncInitializerMixin, Generic[RequestType, ResponseType, TRANSPORT_TYPE]
+    AsyncInitializerMixin, Generic[RequestType_contra, ResponseType_co, TRANSPORT_TYPE]
 ):
 
     @abstractmethod
@@ -46,8 +47,8 @@ class BaseMaxProtocol(
 
     @abstractmethod
     async def send(
-        self, method: BaseMaxProtocolMethod[RequestType], data: Any | None = None
-    ) -> Awaitable[ResponseType]:
+        self, method: BaseMaxProtocolMethod[RequestType_contra], data: Any | None = None
+    ) -> Awaitable[ResponseType_co]:
         """Send.
 
         :param method: BaseMaxProtocolMethod[T] instance to process.
@@ -57,7 +58,6 @@ class BaseMaxProtocol(
         :returns: The resulting Awaitable[R] value.
         :rtype: Awaitable[R]
         """
-        pass
 
     @abstractmethod
     async def get_updates(self) -> Iterable[Any]:
@@ -66,7 +66,6 @@ class BaseMaxProtocol(
         :returns: The resulting collection.
         :rtype: Iterable[Any]
         """
-        pass
 
     @property
     @abstractmethod
@@ -76,4 +75,3 @@ class BaseMaxProtocol(
         :returns: The resulting BaseTransport value.
         :rtype: BaseTransport
         """
-        pass

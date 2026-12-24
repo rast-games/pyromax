@@ -26,3 +26,4 @@ class FolderList(BaseMaxObject):
     folders: list[Folder] = Field(default_factory=list)
     all_filter_exclude_folders: list[Any] = Field(default_factory=list)
     folder_sync: int = 0
+# ruff: noqa: N999

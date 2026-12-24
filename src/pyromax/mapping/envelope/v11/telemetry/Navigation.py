@@ -179,3 +179,4 @@ class NavigationPlanner:
             if point <= current:
                 return item.screen
         return transitions[-1].screen
+# ruff: noqa: N999

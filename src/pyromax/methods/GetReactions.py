@@ -1,11 +1,10 @@
-from typing import Optional, cast
 
-from .Base import BaseMaxApiMethod
 from ..models.EmojiReaction import EmojiReaction
+from .Base import BaseMaxApiMethod
 
 
 class GetReactionsMethod(
-    BaseMaxApiMethod[Optional[dict[str, EmojiReaction] | dict[str, EmojiReaction]]]
+    BaseMaxApiMethod[None | dict[str, EmojiReaction]]
 ):
     async def __call__(
         self,
@@ -25,11 +24,9 @@ class GetReactionsMethod(
         if not self._max_api:
             raise RuntimeError("GetReactions method not bound to MaxApi instance")
 
-        return cast(
-            dict[str, EmojiReaction] | dict[str, EmojiReaction] | None,
-            await self._max_api.mapper.call_method(
-                type(self),
-                chat_id=chat_id,
-                message_ids=message_ids,
-            ),
+        return await self._max_api.mapper.call_method(
+            type(self),
+            chat_id=chat_id,
+            message_ids=message_ids,
         )
+# ruff: noqa: N999

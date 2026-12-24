@@ -267,4 +267,3 @@ class BaseEventIsolation(ABC):
     async def close(self) -> None:
         """Close.
         """
-        pass

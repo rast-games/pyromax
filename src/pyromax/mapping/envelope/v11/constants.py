@@ -1,12 +1,13 @@
+from ....utils import BackoffConfig
 from ...bases.MappingConstants import MappingConstants
-from ..constants import Cmd as Cmd, Opcode as Opcode
+from ..constants import Cmd as Cmd  # noqa: PLC0414 - public re-export
+from ..constants import Opcode as Opcode  # noqa: PLC0414 - public re-export
 from .payloads.models import (
-    WebUserAgentMappingModel,
     AppUserAgentMappingModel,
     BaseUserAgentMappingModel,
     MobileUserAgentMappingModel,
+    WebUserAgentMappingModel,
 )
-from ....utils import BackoffConfig
 
 DEVICE_TYPE_TO_USERAGENT_MODEL: dict[str, type[BaseUserAgentMappingModel]] = {
     "WEB": WebUserAgentMappingModel,
@@ -37,3 +38,22 @@ class ErrorCode(MappingConstants):
     PROTOCOL_PAYLOAD = "proto.payload"
     NOT_FOUND = "not.found"
     UNKNOWN_REACTION = "error.message.like.unknown.reaction"
+
+
+class HttpApiEndpoints(MappingConstants):
+    CALLS_API = "https://calls.okcdn.ru/fb.do"
+
+
+class ApiConstants(MappingConstants):
+    CALLS_HTTP_API_APP_KEY = "CNHIJPLGDIHBABABA"
+
+
+class CallsCommand(MappingConstants):
+    """Commands understood by the V11 calls signaling endpoint."""
+
+    ACCEPT_CALL = "accept-call"
+    GET_ROOMS = "get-rooms"
+    TRANSMIT_DATA = "transmit-data"
+    CHANGE_MEDIA_SETTINGS = "change-media-settings"
+    CUSTOM_DATA = "custom-data"
+    UPDATE_DISPLAY_LAYOUT = "update-display-layout"

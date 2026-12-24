@@ -2,42 +2,41 @@ from __future__ import annotations
 
 import json
 import logging
-import time
 import random
-from collections.abc import Mapping
+import time
+from abc import ABC
+from collections.abc import Callable, Mapping
 from copy import deepcopy
 from itertools import product
 from logging import Logger
-from typing import Any, ClassVar, cast, Self
+from typing import Any, ClassVar, Self, cast
 from uuid import uuid4
-from abc import ABC
 
 from pydantic import (
-    ConfigDict,
     BaseModel,
+    ConfigDict,
     Field,
-    model_validator,
     PrivateAttr,
+    model_validator,
 )
 
+from .interaction import AuthInteractor
 from .models import (
+    ApkBuildFingerprint,
+    BaseDeviceType,
+    DeviceType,
+    DeviceTypeLike,
+    EncodingRegistry,
+    MapperRegistry,
+    ProtocolRegistry,
     RegistrationConfig,
     TransportRegistry,
-    EncodingRegistry,
-    ProtocolRegistry,
-    MapperRegistry,
-    DeviceType,
-    BaseDeviceType,
-    DeviceTypeLike,
-    ApkBuildFingerprint,
 )
 from .models.enum.Registrys import BaseRegistry
 from .models.Session import SessionInfo, SyncOverrides
 from .session import BaseSessionStorage
-from .interaction import AuthInteractor
-from .versions import VersionApi
-
 from .utils import get_random_device_id, get_random_device_id_numeric
+from .versions import VersionApi
 
 ANDROID_DEVICES: tuple[tuple[str, str, str, str], ...] = (
     ("Samsung SM-A525F", "Android 13", "405dpi 405dpi 1080x2400", "arm64-v8a"),
@@ -149,6 +148,13 @@ class BaseProtocolConfig(BaseConfig):
 class EnvelopeProtocolConfig(BaseProtocolConfig):
     sending_timeout: int = 10
     max_seq: int | float = 65_535
+
+
+class CallsSignalingProtocolConfig(BaseProtocolConfig):
+    sending_timeout: int | float = 10
+    # No finite sequence limit is known for the signaling protocol. A fresh
+    # counter is created for every WebSocket connection.
+    max_seq: int | float = float("inf")
 
 
 class BaseEnvelopeMappingUserAgentConfigV11(BaseConfig):
@@ -324,6 +330,40 @@ class MappingCircuitBreakersConfig(BaseConfig):
     api: CircuitBreakerConfig = Field(default_factory=CircuitBreakerConfig)
 
 
+def default_calls_router_factory() -> Any:
+    """Create a fresh default router without importing dispatcher at module load."""
+    from .dispatcher import create_default_calls_router
+
+    return create_default_calls_router()
+
+
+class CallsConfig(BaseConfig):
+    """Configuration of the independent calls signaling stack.
+
+    A call core copies the mapper's :class:`ExtraConfig` and replaces only
+    these three layers. This preserves application-local backend registries
+    without sharing the main API transport or protocol instances. The router
+    factory is invoked separately for every domain ``Call``.
+    """
+
+    transport: BaseTransportConfig = Field(
+        default_factory=lambda: WebSocketTransportConfig(url="")
+    )
+    encoding: BaseEncodingConfig = Field(default_factory=JsonEncodingConfig)
+    protocol: BaseProtocolConfig = Field(default_factory=CallsSignalingProtocolConfig)
+    request_timeout: float = Field(default=15.0, gt=0)
+    connection_timeout: float = Field(default=15.0, gt=0)
+    signaling_platform: str = "WEB"
+    signaling_app_version: str = "1.1"
+    signaling_version: int = 5
+    signaling_device: str = "browser"
+    outgoing_capabilities: str = "603F"
+    incoming_capabilities: str = "2A03F"
+    outgoing_client_type: str = "ONE_ME"
+    incoming_client_type: str = "one_me"
+    calls_router_factory: Callable[[], Any] = default_calls_router_factory
+
+
 class EnvelopeMapperConfigV11(BaseMapperConfig):
     token: str | None = None
     protocol_version: int = 11
@@ -337,11 +377,14 @@ class EnvelopeMapperConfigV11(BaseMapperConfig):
     user_agents_per_device_type: dict[
         DeviceTypeLike, type[BaseEnvelopeMappingUserAgentConfigV11]
     ] = Field(
-        default_factory=lambda: {
-            DeviceType.Android: AndroidEnvelopeMappingUserAgentConfigV11,
-            DeviceType.Web: WebEnvelopeMappingUserAgentConfigV11,
-            DeviceType.Desktop: DesktopEnvelopeMappingUserAgentConfigV11,
-        }
+        default_factory=lambda: cast(
+            dict[DeviceTypeLike, type[BaseEnvelopeMappingUserAgentConfigV11]],
+            {
+                DeviceType.Android: AndroidEnvelopeMappingUserAgentConfigV11,
+                DeviceType.Web: WebEnvelopeMappingUserAgentConfigV11,
+                DeviceType.Desktop: DesktopEnvelopeMappingUserAgentConfigV11,
+            },
+        )
     )
     user_agent_config: BaseEnvelopeMappingUserAgentConfigV11 = (
         WebEnvelopeMappingUserAgentConfigV11()
@@ -353,6 +396,7 @@ class EnvelopeMapperConfigV11(BaseMapperConfig):
     circuit_breakers: MappingCircuitBreakersConfig = Field(
         default_factory=MappingCircuitBreakersConfig
     )
+    calls_config: CallsConfig = Field(default_factory=CallsConfig)
     mapper_logger: Logger | None = None
 
     @model_validator(mode="after")
@@ -361,7 +405,7 @@ class EnvelopeMapperConfigV11(BaseMapperConfig):
 
         device_type = self.device_type
         if "sms_auth" not in original_fields_set:
-            self.sms_auth = False if device_type == DeviceType.Web else True
+            self.sms_auth = device_type != DeviceType.Web
         if "user_agent_config" not in original_fields_set:
             user_agent_config_per_device_type = self.user_agents_per_device_type.get(
                 device_type
@@ -370,7 +414,7 @@ class EnvelopeMapperConfigV11(BaseMapperConfig):
                 user_agent_config_per_device_type
                 or WebEnvelopeMappingUserAgentConfigV11
             )
-            self.user_agent_config = user_agent_config()
+            self.user_agent_config = user_agent_config(device_type=device_type)
         self.__pydantic_fields_set__ = original_fields_set
         return self
 
@@ -391,7 +435,7 @@ class EnvelopeMapperConfigV11(BaseMapperConfig):
             device_type == self.device_type
             and "user_agent_config" not in original_fields_set
         ):
-            self.user_agent_config = user_agent_config()
+            self.user_agent_config = user_agent_config(device_type=device_type)
         self.__pydantic_fields_set__ = original_fields_set
 
 
@@ -493,6 +537,7 @@ CONFIGS_PER_REGISTRY_ITEM: ConfigsPerRegistry = {
     },
     ProtocolRegistry: {
         ProtocolRegistry.EnvelopeProtocol: EnvelopeProtocolConfig,
+        ProtocolRegistry.CallsSignalingProtocol: CallsSignalingProtocolConfig,
     },
     EncodingRegistry: {
         EncodingRegistry.JsonEncoding: JsonEncodingConfig,
@@ -531,7 +576,7 @@ def _unwrap(d: dict[Any, Any]) -> dict[Any, Any]:
 
 
 def _get_keys_to_config(value: Any, d: dict[Any, Any]) -> dict[Any, Any]:
-    pass
+    return {key: item for key, item in _unwrap(d).items() if item == value}
 
 
 # FROM_CONFIG_TO_REGISTRY_DEFAULT_SNAPSHOT = deepcopy(FROM_CONFIG_TO_REGISTRY)
@@ -589,7 +634,7 @@ def from_registry_to_config(
         configs_per_registry = CONFIGS_PER_REGISTRY_ITEM
 
     if registry_family not in configs_per_registry:
-        logging.warning("registry family '%s' is not supported", registry_family)
+        logging.getLogger(__name__).warning("registry family '%s' is not supported", registry_family)
 
     registrations = configs_per_registry.get(registry_family, {})
     if isinstance(reg, type) and issubclass(reg, BaseConfig):
@@ -608,23 +653,23 @@ def from_registry_to_config(
     return registrations.get(reg)
 
 
-def get_defaults():
-    def t():
+def get_defaults() -> tuple[Callable[[], Mapping[str, Any]], ...]:
+    def t() -> Mapping[str, Any]:
         from .transport.registry import TRANSPORTS
 
         return TRANSPORTS
 
-    def e():
+    def e() -> Mapping[str, Any]:
         from .encoding.registry import ENCODINGS
 
         return ENCODINGS
 
-    def p():
+    def p() -> Mapping[str, Any]:
         from .protocol.registry import PROTOCOLS
 
         return PROTOCOLS
 
-    def m():
+    def m() -> Mapping[str, Any]:
         from .mapping.registry import MAPPERS
 
         return MAPPERS
@@ -676,6 +721,7 @@ class ExtraConfig(BaseConfig):
     relogin: bool = True
     allow_registry_config_matching: bool = False
     autochange_app_version_if_current_unsupported: bool = True
+    recall_when_call_end: bool = False
 
     sync: SyncOverrides = Field(default_factory=SyncOverrides)
 
@@ -728,7 +774,9 @@ class ExtraConfig(BaseConfig):
         if not fingerprint_requested:
             return
 
-        app_version = user_agent_config.app_version
+        app_version = getattr(user_agent_config, "app_version", None)
+        if not isinstance(app_version, str):
+            raise TypeError("Fingerprint requires an app version")
         app_fingerprint = self.app_fingerprint
         if app_fingerprint is None:
             version_api = self.resolved_version_api or VersionApi()
@@ -904,7 +952,7 @@ class ExtraConfig(BaseConfig):
         encoding: BaseRegistry | None,
         protocol: BaseRegistry | None,
         mapper: BaseRegistry | None,
-    ) -> "ExtraConfig":
+    ) -> ExtraConfig:
 
         device_type = self.mapper.device_type
 

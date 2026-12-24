@@ -1,46 +1,47 @@
 from __future__ import annotations
-from enum import Enum
-from abc import abstractmethod, ABC
+
 import random
-from typing import Annotated, Literal, Any, ClassVar, TYPE_CHECKING, Self
+from abc import ABC, abstractmethod
+from enum import Enum
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal, Self
 from uuid import uuid4
 
 from pydantic import (
-    Field,
-    BeforeValidator,
     AliasChoices,
     AliasPath,
-    model_validator,
-    field_validator,
+    BeforeValidator,
+    Field,
     ValidationError,
+    field_validator,
+    model_validator,
 )
 
+from .....config import DEFAULT_WEB_HEADER_USER_AGENT, WEB_APP_VERSION, WEB_SCREEN
 from .....models import (
     BaseFileAttachment,
-    PhotoAttachment,
-    VideoAttachment,
-    FileAttachment,
-    ShareAttachment,
     BaseUserAgent,
     ControlAttachment,
-    VoiceAttachment,
-    VideoNoteAttachment,
+    FileAttachment,
+    PhotoAttachment,
     Poll,
+    ShareAttachment,
+    VideoAttachment,
+    VideoNoteAttachment,
+    VoiceAttachment,
 )
-from .shared import CamelCaseModel, PollFlagsMappingModel, PollAnswerMappingModel
 from .....utils import (
-    get_random_device_id_numeric,
     get_random_device_id,
+    get_random_device_id_numeric,
 )
-from .....config import WEB_APP_VERSION, WEB_SCREEN, DEFAULT_WEB_HEADER_USER_AGENT
 from .....versions import VersionApi
+from .shared import CamelCaseModel, PollAnswerMappingModel, PollFlagsMappingModel
 
 if TYPE_CHECKING:
     from .requests import (
-        BaseUserAgentRequest,
         AppUserAgentRequest,
-        WebUserAgentRequest,
+        BaseUserAgentRequest,
         MobileUserAgentRequest,
+        WebUserAgentRequest,
     )
 
 import time
@@ -485,7 +486,6 @@ class BaseFileMappingModel(BaseFileAttachment, CamelCaseModel, ABC):
         :returns: The resulting collection.
         :rtype: list[dict[str, Any]]
         """
-        pass
 
 
 class PhotoMappingModel(BaseFileMappingModel, PhotoAttachment):
@@ -607,7 +607,7 @@ class VideoNoteMappingModel(VideoNoteAttachment, VideoMappingModel):
 class VoiceMappingModel(BaseFileMappingModel, VoiceAttachment):
     token: str
     audio_id: int
-    wave: str | None = None
+    wave: bytes | None = None
     duration: int | None = None
 
     @property
@@ -849,7 +849,7 @@ class MessageMappingModel(CamelCaseModel):
         | ShareMappingModel
         | ControlMappingModel
         | Any
-    ] = []
+    ] = Field(default_factory=list)
     sender: int | None = None
     chat_id: int | None = None
     id: str | int | None = Field(default=None, serialization_alias="message_id")
@@ -992,6 +992,14 @@ class FolderListMappingModel(CamelCaseModel):
     folders: list[FolderMappingModel] = Field(default_factory=list)
     all_filter_exclude_folders: list[Any] = Field(default_factory=list)
     folder_sync: int = 0
+
+
+class CallSessionData(CamelCaseModel):
+    device_id: str
+    auth_token: str
+    client_type: str
+    client_version: str
+    version: int
 
 
 # structures that are needed in both requests and responses at the same time

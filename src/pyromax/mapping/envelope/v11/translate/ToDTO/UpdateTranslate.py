@@ -4,10 +4,12 @@ from typing import Any, cast
 import pydantic
 from pydantic import BaseModel
 
+from ......exceptions import MapperApiError
 from ......models import (
     BaseMaxObject,
     Chat,
     EmojiReaction,
+    IncomingCallEvent,
     Message,
     MessageDeleteEvent,
     MessageLink,
@@ -16,15 +18,15 @@ from ......models import (
     PresenceEvent,
     TypingEvent,
 )
-from ......exceptions import MapperApiError
 from ......protocol import Envelope
 from ....constants import Cmd, Opcode
-from ...payloads.responses import PushUpdateResponse, EmojiReactionUpdateResponse
+from ...payloads.calls import IncomingCallUpdateMappingModel
 from ...payloads.models import (
     ChatMappingModel,
     MessageMappingModel,
     PresenceMappingModel,
 )
+from ...payloads.responses import EmojiReactionUpdateResponse, PushUpdateResponse
 from .ModelsTranslate import translate_models
 
 
@@ -40,7 +42,6 @@ class TranslateModel(BaseModel, ABC):
         :returns: The translated BaseMaxObject instance.
         :rtype: BaseMaxObject
         """
-        pass
 
 
 class PushTranslateModel(TranslateModel):
@@ -309,6 +310,15 @@ class ChatUpdateTranslateModel(TranslateModel):
         return chat
 
 
+class IncomingCallUpdateTranslateModel(TranslateModel):
+    payload: IncomingCallUpdateMappingModel
+
+    def translate(self, context: Any) -> IncomingCallEvent:
+        event = cast(IncomingCallEvent, translate_models(self.payload))
+        event.as_(context.get("max_api") if context else None)
+        return event
+
+
 TRANSLATE_MODELS: dict[int, type[TranslateModel]] = {
     Opcode.PUSH_NOTIFICATION: PushTranslateModel,
     Opcode.EDIT_MESSAGE: MessageTranslateModel,
@@ -316,6 +326,7 @@ TRANSLATE_MODELS: dict[int, type[TranslateModel]] = {
     Opcode.MESSAGE_READ_NOTIFICATION: MessageReadTranslateModel,
     Opcode.PRESENCE_NOTIFICATION: PresenceTranslateModel,
     Opcode.CHAT_NOTIFICATION: ChatUpdateTranslateModel,
+    Opcode.INCOMING_CALL_NOTIFICATION: IncomingCallUpdateTranslateModel,
     Opcode.MESSAGE_DELETE_NOTIFICATION: MessageDeleteTranslateModel,
     Opcode.MESSAGE_REACTIONS_CHANGED: AggregateReactionModel,
     Opcode.MESSAGE_REACTION_UPDATE: EmojiReactionModel,
@@ -332,10 +343,11 @@ def translate(update: Envelope, context: Any) -> BaseMaxObject | Envelope:
     :returns: The envelope populated with the request opcode and payload.
     :rtype: BaseMaxObject | Envelope
     """
-    if (
-        update.cmd != Cmd.REQUEST
-        or update.opcode is None
-        or not isinstance(update.opcode, int)
+    if update.opcode is None or not isinstance(update.opcode, int):
+        return update
+    is_incoming_call = update.opcode == Opcode.INCOMING_CALL_NOTIFICATION
+    if update.cmd != Cmd.REQUEST and not (
+        is_incoming_call and update.cmd == Cmd.RESPONSE
     ):
         return update
 
@@ -345,3 +357,4 @@ def translate(update: Envelope, context: Any) -> BaseMaxObject | Envelope:
     translate_model = translate_model_class(**update.model_dump())
     result: BaseMaxObject = translate_model.translate(context=context)
     return result
+# ruff: noqa: N999

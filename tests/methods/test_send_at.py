@@ -1,5 +1,5 @@
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from pyromax.mapping.envelope.v11.methods.immutable.messages import (
     SendMessageMethod,
@@ -13,7 +13,7 @@ from pyromax.protocol.envelope import Envelope
 
 class SendAtTest(unittest.IsolatedAsyncioTestCase):
     def test_convert_send_at_supported_values_to_milliseconds(self) -> None:
-        absolute = datetime(2027, 1, 2, 3, 4, 5, tzinfo=timezone.utc)
+        absolute = datetime(2027, 1, 2, 3, 4, 5, tzinfo=UTC)
         self.assertEqual(
             _convert_send_at(absolute),
             int(absolute.timestamp() * 1000),
@@ -28,7 +28,7 @@ class SendAtTest(unittest.IsolatedAsyncioTestCase):
         self.assertLessEqual(converted, upper_bound)
 
     async def test_send_message_serializes_delayed_attributes(self) -> None:
-        absolute = datetime(2027, 1, 2, 3, 4, 5, tzinfo=timezone.utc)
+        absolute = datetime(2027, 1, 2, 3, 4, 5, tzinfo=UTC)
         request = Envelope(seq=1, payload={})
 
         result = await SendMessageMethod(

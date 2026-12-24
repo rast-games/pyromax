@@ -1,5 +1,6 @@
 from __future__ import annotations
-from typing import Generic, TypeVar, TYPE_CHECKING, Any
+
+from typing import TYPE_CHECKING, Any, Generic, TypeVar
 
 from pydantic import ConfigDict
 
@@ -27,3 +28,4 @@ class AuthFlow(BaseMaxObject, Generic[M, P, T]):
     mapper: M
     protocol: P
     transport: T
+# ruff: noqa: N999

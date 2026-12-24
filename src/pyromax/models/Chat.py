@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from datetime import datetime, timedelta
-from typing import Literal, Any, overload
+from typing import Any, Literal, overload
 
 from pydantic import Field
 
-from .base import BaseMaxObject
 from .Attachments import BaseFileAttachment
+from .base import BaseMaxObject
 from .Message import Message, MessageLink
 
 
@@ -112,7 +112,6 @@ class Chat(BaseMaxObject):
         :returns: The resulting collection.
         :rtype: list[Message]
         """
-        pass
 
     @overload
     async def history(
@@ -164,7 +163,6 @@ class Chat(BaseMaxObject):
         :returns: The resulting collection.
         :rtype: list[str | int]
         """
-        pass
 
     @overload
     async def history(
@@ -220,7 +218,6 @@ class Chat(BaseMaxObject):
         :returns: The resulting collection.
         :rtype: list[Message] | list[str | int] | tuple[list[Message] | list[str | int], Chat | None]
         """
-        pass
 
     async def history(
         self,
@@ -349,13 +346,7 @@ class Chat(BaseMaxObject):
         :rtype: Chat | None
         """
 
-        if self.type == "CHAT":
-            return await self.max_api.invite_users_to_group(
-                chat_id=self.id,
-                user_ids=user_ids,
-                show_history=show_history,
-            )
-        elif self.type == "CHANNEL":
+        if self.type == "CHAT" or self.type == "CHANNEL":
             return await self.max_api.invite_users_to_group(
                 chat_id=self.id,
                 user_ids=user_ids,
@@ -475,3 +466,4 @@ class Chat(BaseMaxObject):
         :rtype: bool
         """
         return self.type == "CHANNEL"
+# ruff: noqa: N999

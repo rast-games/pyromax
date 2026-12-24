@@ -1,12 +1,12 @@
 from collections.abc import Callable, Coroutine
-from typing import cast, Any
+from typing import Any
 
 from ...methods import (
-    Set2FaMethod,
-    Remove2FaMethod,
+    ApproveQrLoginMethod,
     ChangePasswordMethod,
     Check2FaMethod,
-    ApproveQrLoginMethod,
+    Remove2FaMethod,
+    Set2FaMethod,
 )
 from ...models import (
     TwoFactorAction,
@@ -36,16 +36,13 @@ class AuthMixin(CoreMixinsProtocol):
         :param two_factor_actions: Collection of two factor actions.
         :type two_factor_actions: list[TwoFactorAction] | None
         """
-        return cast(
-            None,
-            await self(
-                Set2FaMethod,
-                password=password,
-                email=email,
-                hint=hint,
-                email_code_getter=email_code_getter,
-                two_factor_actions=two_factor_actions,
-            ),
+        return await self(
+            Set2FaMethod,
+            password=password,
+            email=email,
+            hint=hint,
+            email_code_getter=email_code_getter,
+            two_factor_actions=two_factor_actions,
         )
 
     async def remove_2fa(
@@ -63,14 +60,11 @@ class AuthMixin(CoreMixinsProtocol):
         :param remove_2fa: The remove 2fa value.
         :type remove_2fa: bool
         """
-        return cast(
-            None,
-            await self(
-                Remove2FaMethod,
-                password=password,
-                two_factor_actions=two_factor_actions,
-                remove_2fa=remove_2fa,
-            ),
+        return await self(
+            Remove2FaMethod,
+            password=password,
+            two_factor_actions=two_factor_actions,
+            remove_2fa=remove_2fa,
         )
 
     async def change_password(
@@ -91,15 +85,12 @@ class AuthMixin(CoreMixinsProtocol):
         :param two_factor_actions: Collection of two factor actions.
         :type two_factor_actions: list[TwoFactorAction] | None
         """
-        return cast(
-            None,
-            await self(
-                ChangePasswordMethod,
-                password_old=password_old,
-                password_new=password_new,
-                hint=hint,
-                two_factor_actions=two_factor_actions,
-            ),
+        return await self(
+            ChangePasswordMethod,
+            password_old=password_old,
+            password_new=password_new,
+            hint=hint,
+            two_factor_actions=two_factor_actions,
         )
 
     async def check_2fa(self) -> bool:
@@ -108,11 +99,8 @@ class AuthMixin(CoreMixinsProtocol):
         :returns: True when the account has 2FA; otherwise False.
         :rtype: bool
         """
-        return cast(
-            bool,
-            await self(
-                Check2FaMethod,
-            ),
+        return await self(
+            Check2FaMethod,
         )
 
     async def approve_qr_login(self, qr_link: str) -> None:
@@ -121,10 +109,8 @@ class AuthMixin(CoreMixinsProtocol):
         :param qr_link: Link to the authorization QR code.
         :type qr_link: str
         """
-        return cast(
-            None,
-            await self(
-                ApproveQrLoginMethod,
-                qr_link=qr_link,
-            ),
+        return await self(
+            ApproveQrLoginMethod,
+            qr_link=qr_link,
         )
+# ruff: noqa: N999

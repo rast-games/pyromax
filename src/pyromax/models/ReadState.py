@@ -6,3 +6,4 @@ class ReadState(BaseMaxObject):
     unread: int
     chat_id: int
     message_id: int | str
+# ruff: noqa: N999

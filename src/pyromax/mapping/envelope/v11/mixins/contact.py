@@ -1,22 +1,22 @@
 from collections.abc import Sequence
 from typing import cast
 
-from .MixinProtocol import MixinProtocol, T_USER
-from .....models import Contact, Session, ContactInfo
+from .....models import Contact, ContactInfo, Session
 from ..methods.immutable import (
-    GetGeneralInfoAboutMemberMethod,
-    SearchByPhoneMethod,
-    GetSessionsMethod,
     ContactActionMethod,
+    GetGeneralInfoAboutMemberMethod,
+    GetSessionsMethod,
     ImportContactsMethod,
+    SearchByPhoneMethod,
 )
 from ..payloads.responses import (
-    GetContactResponse,
     ContactContainsResponse,
-    SessionsContainsResponse,
     ContactsContainsResponse,
+    GetContactResponse,
+    SessionsContainsResponse,
 )
 from ..translate.ToDTO import translate_models
+from .MixinProtocol import T_USER, MixinProtocol
 
 
 class ContactMixin(MixinProtocol):
@@ -175,7 +175,6 @@ class ContactMixin(MixinProtocol):
         if self.max_api is None:
             raise RuntimeError("Mapper not bound to max_api instance")
         self.max_api.users.pop(contact_id, None)
-        return None
 
     async def import_contacts(self, contacts: list[ContactInfo]) -> list[Contact]:
         """Import contacts.

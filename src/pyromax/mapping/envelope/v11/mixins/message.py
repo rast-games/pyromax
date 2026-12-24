@@ -1,77 +1,96 @@
 from __future__ import annotations
-from collections.abc import Sequence, Iterable
-from datetime import datetime, timedelta
-from typing import Any, cast, overload, Literal
-import time
-import asyncio
 
-from ..payloads.models import (
-    BaseFileMappingModel,
-    ReadStateMappingModel,
-    PollMappingModel,
-)
-from ..constants import DEFAULT_BACKOFF_CONFIG, ErrorCode
-from .....utils import clean_and_map, Backoff
-from ..methods.immutable import (
-    SendMessageMethod,
-    EditMessageMethod,
-    GetMessagesMethod,
-    GetChatHistoryMethod,
-    DeleteMessageMethod,
-    PinMessageMethod,
-    AddReactionMethod,
-    RemoveReactionMethod,
-    GetReactionsMethod,
-    ReadMessageMethod,
-    VotePollMethod,
-    SendCommentMethod as SendCommentProtocolMethod,
-    FetchCommentsMethod as FetchCommentsProtocolMethod,
-    EditCommentMethod as EditCommentProtocolMethod,
-    DeleteCommentMethod as DeleteCommentProtocolMethod,
-    AddCommentReactionMethod as AddCommentReactionProtocolMethod,
-    GetCommentsMethod as GetCommentsProtocolMethod,
-    RemoveCommentReactionMethod as RemoveCommentReactionProtocolMethod,
-    SubscribeCommentsMethod as SubscribeCommentsProtocolMethod,
-    GetCommentsInfoMethod as GetCommentsInfoProtocolMethod,
-    DeleteUserCommentsMethod as DeleteUserCommentsProtocolMethod,
-)
+import asyncio
+import time
+from collections.abc import Iterable, Sequence
+from datetime import datetime, timedelta
+from typing import Any, Literal, cast, overload
+
 from .....exceptions import (
-    SendMessageFileError,
-    SendMessageNotFoundError,
-    SendMessageError,
     BackoffError,
+    BaseTransportError,
     MapperApiError,
     ReactionMapperError,
-    BaseTransportError,
+    SendMessageError,
+    SendMessageFileError,
+    SendMessageNotFoundError,
 )
-from ..payloads.responses import (
-    SendMessageResponse,
-    EditMessageResponse,
-    GetMessagesResponse,
-    GetChatHistoryResponse,
-    GetChatHistoryMessagesResponse,
-    GetChatHistoryMessagesIdsResponse,
-    AddOrRemoveReactionResponse,
-    GetReactionsResponse,
-    VoteStateContainsResponse,
-    CommentsInfoUpdatesResponse,
-)
-from ..translate.ToDTO import translate_models
-from ..translate.FromDTO import reverse_translate_poll
 from .....models import (
-    Message,
-    EmojiReaction,
-    ReadState,
-    Poll,
-    PollState,
     Chat,
     CommentsInfo,
     CommentsInfoUpdate,
+    EmojiReaction,
+    Message,
+    MessageLink,
+    Poll,
+    PollState,
+    ReadState,
 )
-
+from .....utils import Backoff, clean_and_map
+from ..constants import DEFAULT_BACKOFF_CONFIG, ErrorCode
+from ..methods.immutable import (
+    AddCommentReactionMethod as AddCommentReactionProtocolMethod,
+)
+from ..methods.immutable import (
+    AddReactionMethod,
+    DeleteMessageMethod,
+    EditMessageMethod,
+    GetChatHistoryMethod,
+    GetMessagesMethod,
+    GetReactionsMethod,
+    PinMessageMethod,
+    ReadMessageMethod,
+    RemoveReactionMethod,
+    SendMessageMethod,
+    VotePollMethod,
+)
+from ..methods.immutable import (
+    DeleteCommentMethod as DeleteCommentProtocolMethod,
+)
+from ..methods.immutable import (
+    DeleteUserCommentsMethod as DeleteUserCommentsProtocolMethod,
+)
+from ..methods.immutable import (
+    EditCommentMethod as EditCommentProtocolMethod,
+)
+from ..methods.immutable import (
+    FetchCommentsMethod as FetchCommentsProtocolMethod,
+)
+from ..methods.immutable import (
+    GetCommentsInfoMethod as GetCommentsInfoProtocolMethod,
+)
+from ..methods.immutable import (
+    GetCommentsMethod as GetCommentsProtocolMethod,
+)
+from ..methods.immutable import (
+    RemoveCommentReactionMethod as RemoveCommentReactionProtocolMethod,
+)
+from ..methods.immutable import (
+    SendCommentMethod as SendCommentProtocolMethod,
+)
+from ..methods.immutable import (
+    SubscribeCommentsMethod as SubscribeCommentsProtocolMethod,
+)
+from ..payloads.models import (
+    BaseFileMappingModel,
+    PollMappingModel,
+    ReadStateMappingModel,
+)
+from ..payloads.responses import (
+    AddOrRemoveReactionResponse,
+    CommentsInfoUpdatesResponse,
+    EditMessageResponse,
+    GetChatHistoryMessagesIdsResponse,
+    GetChatHistoryMessagesResponse,
+    GetChatHistoryResponse,
+    GetMessagesResponse,
+    GetReactionsResponse,
+    SendMessageResponse,
+    VoteStateContainsResponse,
+)
+from ..translate.FromDTO import reverse_translate_poll
+from ..translate.ToDTO import translate_models
 from .MixinProtocol import MixinProtocol
-
-from .....models import MessageLink
 
 
 class MessageMixin(MixinProtocol):
@@ -122,10 +141,10 @@ class MessageMixin(MixinProtocol):
             if hasattr(attach, "is_attach") and attach.is_attach:
                 attachments.extend(attach.to_payload)
         backoff = Backoff(config=DEFAULT_BACKOFF_CONFIG)
-        if "elements" in kwargs:
-            elements = kwargs["elements"]
-        else:
-            elements = []
+        elements = kwargs.get("elements", [])
+
+
+
 
         if parse_tags:
             text, _elements = clean_and_map(
@@ -299,10 +318,10 @@ class MessageMixin(MixinProtocol):
 
         if not attaches:
             attaches = []
-        if "elements" in kwargs:
-            elements = kwargs["elements"]
-        else:
-            elements = []
+        elements = kwargs.get("elements", [])
+
+
+
 
         attachments = []
         for attach in attaches:
@@ -410,7 +429,6 @@ class MessageMixin(MixinProtocol):
         :returns: The resulting collection.
         :rtype: list[Message]
         """
-        pass
 
     @overload
     async def get_chat_history(
@@ -466,7 +484,6 @@ class MessageMixin(MixinProtocol):
         :returns: The resulting collection.
         :rtype: list[str | int]
         """
-        ...
 
     @overload
     async def get_chat_history(
@@ -616,7 +633,6 @@ class MessageMixin(MixinProtocol):
             )
         )
 
-        return None
 
     async def pin_message(
         self,
@@ -642,7 +658,6 @@ class MessageMixin(MixinProtocol):
                 chat_id=chat_id, pin_message_id=pin_message_id, notify_pin=notify_pin
             )
         )
-        return None
 
     async def add_reaction(
         self,

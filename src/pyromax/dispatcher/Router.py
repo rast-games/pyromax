@@ -1,23 +1,12 @@
 from collections.abc import Generator
-from typing import Optional, Any
+from typing import Any, Optional
 
-from .ObserverPattern import Subject
-from .event import (
-    MessageEventObserver,
-    ReplyToMessageEventObserver,
-    MessageForwardEventObserver,
-    EmojiReactionAddObserver,
-    EmojiReactionRemoveObserver,
-    UNHANDLED,
-    UNKNOWN_UPDATE,
-    StandardMaxEventObserver,
-    MaxObject,
-)
 from ..models import (
     Chat,
     DisconnectEvent,
     EmojiReaction,
     ErrorEvent,
+    IncomingCallEvent,
     Message,
     MessageDeleteEvent,
     MessageReadEvent,
@@ -25,6 +14,18 @@ from ..models import (
     TypingEvent,
     UnsupportedClientVersionEvent,
 )
+from .event import (
+    UNHANDLED,
+    UNKNOWN_UPDATE,
+    EmojiReactionAddObserver,
+    EmojiReactionRemoveObserver,
+    MaxObject,
+    MessageEventObserver,
+    MessageForwardEventObserver,
+    ReplyToMessageEventObserver,
+    StandardMaxEventObserver,
+)
+from .ObserverPattern import Subject
 
 
 class Router(Subject):
@@ -102,6 +103,11 @@ class Router(Subject):
             self, "CHAT_UPDATE", type_of_update=Chat
         )
         self.chat_updated = self.chat_update
+        self.incoming_call = StandardMaxEventObserver(
+            self,
+            "INCOMING_CALL",
+            type_of_update=IncomingCallEvent,
+        )
         # self.raw_update = UpdateMaxEventObserver(
         #     self, "RAW_UPDATE", type_of_update=Envelope
         # )
@@ -121,6 +127,7 @@ class Router(Subject):
             "PRESENCE": self.presence,
             "MESSAGE_DELETE": self.message_delete,
             "CHAT_UPDATE": self.chat_update,
+            "INCOMING_CALL": self.incoming_call,
             # "RAW_UPDATE": self.raw_update,
         }
 
@@ -172,7 +179,7 @@ class Router(Subject):
         """
         if not isinstance(router, Router):
             msg = f"router should be instance of Router not {type(router).__name__!r}"
-            raise ValueError(msg)
+            raise ValueError(msg)  # noqa: TRY004 - preserve public exception type
         if self._parent_router:
             msg = f"Router is already attached to {self._parent_router!r}"
             raise RuntimeError(msg)
@@ -218,7 +225,7 @@ class Router(Subject):
         """
         if not isinstance(router, Router):
             msg = f"router should be instance of Router not {type(router).__class__.__name__}"
-            raise ValueError(msg)
+            raise ValueError(msg)  # noqa: TRY004 - preserve public exception type
         router.parent_router = self
         return router
 
@@ -254,9 +261,9 @@ class Router(Subject):
         unknown_update = False
 
         for key, event in self.events.items():
-            if await event.is_my_update(update):
-                if key not in event_types:
-                    event_types.append(key)
+            if await event.is_my_update(update) and key not in event_types:
+
+                event_types.append(key)
         if not event_types:
             unknown_update = True
 
@@ -292,7 +299,7 @@ class Router(Subject):
 
             if response not in (UNKNOWN_UPDATE, UNHANDLED):
                 return response
-        else:
-            if update_type_in_sub_routers:
-                return UNHANDLED
-            return UNKNOWN_UPDATE
+        if update_type_in_sub_routers:
+            return UNHANDLED
+        return UNKNOWN_UPDATE
+# ruff: noqa: N999

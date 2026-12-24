@@ -1,33 +1,33 @@
 from __future__ import annotations
+
 import asyncio
 import logging
 from asyncio import Future
 from collections.abc import Callable, Iterable
-from typing import Any, cast, TYPE_CHECKING
 from enum import IntEnum
-
-from ..bases import StreamMaxProtocol, BaseMaxProtocolMethod, Response, Request
-from ...encoding import BaseEncoding
-from ...routing.event_router import EventRouter
-from ...exceptions import (
-    AlreadyCancelledError,
-    SendingProtocolError,
-    ConnectProtocolError,
-    GetUpdatesProtocolError,
-    BaseProtocolError,
-    RoutingError,
-    ConnectTransportError,
-    CloseTransportError,
-    CloseProtocolError,
-    SendingTransportError,
-    SequenceExhaustedError,
-)
+from typing import TYPE_CHECKING, Any, cast
 
 from pydantic import BaseModel
 
+from ...encoding import BaseEncoding
+from ...exceptions import (
+    AlreadyCancelledError,
+    BaseProtocolError,
+    CloseProtocolError,
+    CloseTransportError,
+    ConnectProtocolError,
+    ConnectTransportError,
+    GetUpdatesProtocolError,
+    RoutingError,
+    SendingProtocolError,
+    SendingTransportError,
+    SequenceExhaustedError,
+)
+from ...routing.event_router import EventRouter
 from ...transport.bases import StreamTransport
-from ..registry import register_protocol
 from ...utils import hide_func_call
+from ..bases import BaseMaxProtocolMethod, Request, Response, StreamMaxProtocol
+from ..registry import register_protocol
 
 if TYPE_CHECKING:
     from ...config import ExtraConfig
@@ -230,7 +230,6 @@ class EnvelopeProtocol(
 
         """
         async with self._network_lock:
-
             try:
                 await self._close()
             except CloseProtocolError as e:
@@ -242,13 +241,13 @@ class EnvelopeProtocol(
 
             except ConnectTransportError as e:
                 await self._close_after_connect_failure()
-                self._logger.error(
-                    "Transport got connection error while connecting=%s",
-                    e,
-                    exc_info=True,
+                self._logger.exception(
+                    "Transport got connection error while connecting",
+
+
                 )
                 raise ConnectProtocolError("Transport connection error") from e
-            except asyncio.TimeoutError as e:
+            except TimeoutError as e:
                 self._logger.error("Connection timeout")
                 await self._close_after_connect_failure()
                 raise ConnectProtocolError("Timeout to connect") from e
@@ -303,10 +302,10 @@ class EnvelopeProtocol(
                 await asyncio.wait_for(reader_task, timeout=5)
             except asyncio.CancelledError:
                 self._logger.debug("Reader already cancelled(in close)")
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 self._logger.warning("Reader task got stop stop timeout(in close)")
-            except Exception as e:
-                self._logger.error("Reader ended with exception: %s", e, exc_info=True)
+            except Exception:
+                self._logger.exception("Reader ended with exception")
 
         event_router = self.event_router
         if event_router:
@@ -318,7 +317,7 @@ class EnvelopeProtocol(
             await asyncio.wait_for(self._transport.close(), timeout=30)
             self._logger.info("Transport closed")
             self._logger.info("Protocol closed")
-        except asyncio.TimeoutError as e:
+        except TimeoutError as e:
             self._logger.warning("Transport close timeout")
             raise CloseProtocolError("Transport close timeout") from e
         except CloseTransportError as e:
@@ -370,7 +369,6 @@ class EnvelopeProtocol(
         if not isinstance(data, dict):
             raise TypeError("Data must be dict instance")
         try:
-
             envelope = await self.from_request(request_data=data)
         except SequenceExhaustedError as e:
             self._logger.info("Session exhausted")
@@ -421,18 +419,18 @@ class EnvelopeProtocol(
                 raise SendingProtocolError("Transport sending timeout")
 
             except SendingTransportError as e:
-                self._logger.error("Transport sending error: %s", e, exc_info=True)
+                self._logger.exception("Transport sending error")
                 try:
                     if error_reporter is not None:
                         error_reporter(e, "EnvelopeProtocol.send")
                 except Exception:
                     self._logger.exception(
-                        "Exceptions_callback failed=%s", e, exc_info=True
+                        "Exceptions_callback failed"
                     )
                 await event_router.cancel_request(request)
                 raise SendingProtocolError("Transport sending error") from e
             except Exception as e:
-                self._logger.error("Sending error=%s", e, exc_info=True)
+                self._logger.exception("Sending error")
                 try:
                     if error_reporter is not None:
                         error_reporter(e, "EnvelopeProtocol.send")
@@ -465,11 +463,11 @@ class EnvelopeProtocol(
         except asyncio.CancelledError:
             self._logger.warning("Reader task cancelled outer")
             return
-        except Exception as e:
+        except Exception:
             self._logger.exception(
-                "Failed to inspect reader task, get exception operation ended with unknown exception=%s",
-                e,
-                exc_info=e,
+                "Failed to inspect reader task, get exception operation ended with unknown exception",
+
+
             )
             return
         except BaseException:
@@ -544,8 +542,8 @@ class EnvelopeProtocol(
                 raise GetUpdatesProtocolError("No event router while receive")
             updates = await event_router.pop_all_updates()
         except (AlreadyCancelledError, RoutingError) as e:
-            self._logger.error(
-                "get_all_updates end with exception=%s", e, exc_info=True
+            self._logger.exception(
+                "get_all_updates end with exception"
             )
             raise GetUpdatesProtocolError(
                 "get_all_updates end with exception while getting updates"

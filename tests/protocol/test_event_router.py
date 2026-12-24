@@ -20,8 +20,8 @@ class EventRouterTest(unittest.IsolatedAsyncioTestCase):
         router = EventRouter[Envelope, Envelope](reset_lim=float("inf"))
         first = Envelope(seq=1, cmd=1, opcode=1, payload={})
         second = Envelope(seq=2, cmd=1, opcode=2, payload={})
-        await router.add_to_updates(first)
-        await router.add_to_updates(second)
+        self.assertFalse(await router.resolve_response(first))
+        self.assertFalse(await router.resolve_response(second))
         self.assertEqual(await router.pop_all_updates(), [first, second])
 
     async def test_cancel_request_removes_pending_record(self) -> None:

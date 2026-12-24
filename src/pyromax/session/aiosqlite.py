@@ -4,16 +4,12 @@ import asyncio
 import logging
 from contextlib import suppress
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import aiosqlite as asq
 
-from .base import BaseSessionStorage
 from ..models.Session import SessionInfo, SessionKey
-
-if TYPE_CHECKING:
-    pass
-
+from .base import BaseSessionStorage
 
 SESSION_COLUMNS = """
     session_id,
@@ -283,7 +279,7 @@ class AioSqLiteSessionStorage(BaseSessionStorage):
         session_info = await self.load_session(session_key)
         if session_info is None:
             self._logger.warning("Deleting session not found")
-            return None
+            return
 
         conn = await self._get_connection()
         sql_req = """

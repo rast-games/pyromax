@@ -1,6 +1,6 @@
 from enum import IntFlag
 
-from pydantic import ConfigDict, BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 def to_camel_case(snake_str: str) -> str:

@@ -2,15 +2,14 @@ from __future__ import annotations
 
 import logging
 from abc import ABC, abstractmethod
-from collections.abc import Callable
-from typing import TYPE_CHECKING, Any, Awaitable
-
+from collections.abc import Awaitable, Callable
+from typing import TYPE_CHECKING, Any
 
 from ..utils import inspect_and_form
 
 if TYPE_CHECKING:
-    from ..models import BaseMaxObject
     from ..dispatcher.event import ResolvedUpdate
+    from ..models import BaseMaxObject
 
 
 class Filter(ABC):
@@ -82,12 +81,9 @@ class Filter(ABC):
         :returns: The resulting tuple[type[BaseMaxObject], ...] value.
         :rtype: tuple[type[BaseMaxObject], ...]
         """
-        pass
 
     @property
-    def callback(
-        self, *args: Any, **kwargs: Any
-    ) -> Callable[..., Awaitable[bool | dict[str, Any]]]:
+    def callback(self) -> Callable[..., Awaitable[bool | dict[str, Any]]]:
         """Callback.
 
         :param args: Positional arguments forwarded to the wrapped callable.
@@ -114,4 +110,3 @@ class Filter(ABC):
         :returns: The resulting bool | dict[Any, Any] value.
         :rtype: bool | dict[Any, Any]
         """
-        pass

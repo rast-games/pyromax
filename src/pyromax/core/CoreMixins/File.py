@@ -1,16 +1,14 @@
-from typing import cast, Any
+from typing import Any
 
 from ...methods import (
     DownloadFileMethod,
     UploadFileMethod,
 )
-
 from ...models import BaseFileAttachment
 from .CoreMixinsProtocol import CoreMixinsProtocol
 
 
 class FileMixin(CoreMixinsProtocol):
-
     async def download_file(
         self, file: BaseFileAttachment
     ) -> tuple[bytes, dict[str, str]] | tuple[None, None]:
@@ -21,12 +19,9 @@ class FileMixin(CoreMixinsProtocol):
         :returns: The resulting tuple[bytes, dict[str, str]] | tuple[None, None] value is request headers | None semantic.
         :rtype: tuple[bytes, dict[str, str]] | tuple[None, None]
         """
-        return cast(
-            tuple[bytes, dict[str, str]] | tuple[None, None],
-            await self(
-                DownloadFileMethod,
-                file=file,
-            ),
+        return await self(
+            DownloadFileMethod,
+            file=file,
         )
 
     async def upload_file(
@@ -45,12 +40,10 @@ class FileMixin(CoreMixinsProtocol):
         """
         # from ..models import BaseFileAttachment
 
-        return cast(
-            list[BaseFileAttachment | Any],
-            await self(
-                UploadFileMethod,
-                data=data,
-                typeof=typeof,
-                **kwargs,
-            ),
+        return await self(
+            UploadFileMethod,
+            data=data,
+            typeof=typeof,
+            **kwargs,
         )
+# ruff: noqa: N999
